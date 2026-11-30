@@ -51,7 +51,7 @@ export function PatientChart({
               items={[
                 { term: "Owner", details: patient.owner },
                 { term: "Breed", details: patient.breed || "Not recorded" },
-                { term: "Microchip", details: patient.chip || "Not recorded" },
+                { term: "Pet ID", details: patient.chip || "Not recorded" },
               ]}
             />
             <Heading level={4} as="h3">

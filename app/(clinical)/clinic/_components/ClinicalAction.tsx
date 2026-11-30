@@ -25,14 +25,14 @@ const LABELS = {
   intake: "New Patient Intake",
   call: "Call Patient",
   walk_in: "Add Walk-In",
-  microchip: "Update Microchip",
+  microchip: "Update Pet ID",
   client_intake: "New Client Intake",
   client_update: "Edit Client Contact",
 };
 
 const CHIP_FIELD = {
   name: "chip",
-  label: "Microchip Number",
+  label: "Pet ID",
   maxLength: 24,
   required: false,
   inputMode: "numeric" as const,
@@ -260,7 +260,7 @@ export function ClinicalAction({
         fullWidth={fullWidth}
         aria-label={
           kind === "microchip" && patient
-            ? `Edit microchip for ${patient}`
+            ? `Edit Pet ID for ${patient}`
             : undefined
         }
         onClick={() => setOpen(true)}

@@ -20,7 +20,7 @@ import { PatientChart } from "./PatientChart";
 const PATIENT_COLUMNS = [
   "Patient & Species",
   "Primary Pet Owner",
-  "Microchip ID",
+  "Pet ID",
   "Vaccination Status",
   "Actions",
 ];

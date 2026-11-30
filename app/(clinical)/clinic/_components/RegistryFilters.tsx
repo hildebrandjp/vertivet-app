@@ -65,8 +65,8 @@ export function RegistryFilters({
               name="q"
               maxLength={100}
               defaultValue={filters.query}
-              placeholder="Search pet name, chip #, or owner…"
-              aria-label="Search registry by pet name, chip number, or owner"
+              placeholder="Search pet name, Pet ID, or owner…"
+              aria-label="Search registry by pet name, Pet ID, or owner"
             />
           </InputGroup>
           <select

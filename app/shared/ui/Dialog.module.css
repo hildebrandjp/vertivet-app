@@ -1,6 +1,9 @@
 .dialog {
   --_width: var(--dialog-width-sm);
 
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(var(--_width), calc(100vw - var(--space-5)));
   max-height: calc(100dvh - var(--space-7));
   padding: 0;

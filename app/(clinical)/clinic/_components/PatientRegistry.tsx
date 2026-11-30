@@ -31,7 +31,7 @@ export function PatientRegistry({
       <SectionHeader
         as="h1"
         title="Patients & Pet Owners Registry"
-        description="Search patient records, review clinical histories, and manage owner contact and microchip details."
+        description="Search patient records, review clinical histories, and manage owner contact and Pet ID details."
         actions={
           <div className={styles.actions}>
             <ButtonLink

@@ -75,7 +75,7 @@ export async function saveClinicalChange(
         return {
           status: "error",
           message:
-            "Enter a patient and owner name, and a valid microchip number if available.",
+            "Enter a patient and owner name, and a valid Pet ID if available.",
         };
       }
       if (
@@ -106,7 +106,7 @@ export async function saveClinicalChange(
       if (!id || !/^\d{9,15}$/.test(chip)) {
         return {
           status: "error",
-          message: "Enter a microchip number with 9 to 15 digits.",
+          message: "Enter a Pet ID with 9 to 15 digits.",
         };
       }
       change = { kind, patientId: id, chip };

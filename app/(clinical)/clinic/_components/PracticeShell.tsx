@@ -6,7 +6,6 @@ import { ROUTES } from "@/app/shared/config/routes";
 import type { Clinician } from "@/app/shared/server/clinical-session";
 import { Avatar } from "@/app/shared/ui/Avatar";
 import { Badge } from "@/app/shared/ui/Badge";
-import { Breadcrumb } from "@/app/shared/ui/Breadcrumb";
 import { Button, ButtonLink } from "@/app/shared/ui/Button";
 import { InputGroup } from "@/app/shared/ui/InputGroup";
 import {
@@ -153,21 +152,6 @@ export function PracticeShell({
   const name =
     [clinician.firstName, clinician.lastName].filter(Boolean).join(" ") ||
     "Clinic team member";
-  const title =
-    view === "overview"
-      ? "Doctor’s Practice Overview"
-      : view === "owners"
-        ? "Pet Owners & Client Directory"
-        : isSchedule
-          ? "Queue Schedule & Daily Operations"
-          : isDiagnostics
-            ? "Prescriptions & Lab Diagnostics"
-            : isSettings
-              ? "Clinical Practice & Operations Settings"
-              : registryView
-                ? "Patients & Pet Owners Management"
-                : (VIEWS.find(({ id }) => id === view)?.label ??
-                  "Clinical Portal");
   const sidebar = (
     <PracticeSidebar
       clinician={clinician}
@@ -184,12 +168,6 @@ export function PracticeShell({
       <div className={shellStyles.body}>
         <header className={cx(shellStyles.topbar, styles.topbar)}>
           <MobileNav key={view}>{sidebar}</MobileNav>
-          <Breadcrumb
-            items={[
-              { label: "Clinical Portal", href: ROUTES.clinicalDashboard },
-              { label: title },
-            ]}
-          />
           {isSettings ? null : isSchedule ? (
             <Badge
               variant="soft"
@@ -222,21 +200,25 @@ export function PracticeShell({
               aria-label="Clinical patient lookup"
               className={styles.search}
             >
-              <form action={ROUTES.clinicalDashboard} className={styles.inline}>
+              <form
+                action={ROUTES.clinicalDashboard}
+                className={styles.searchForm}
+              >
                 <input type="hidden" name="view" value="patients" />
-                <InputGroup size="sm" startAddon={<SearchIcon />}>
+                <InputGroup
+                  className={styles.searchInput}
+                  size="sm"
+                  startAddon={<SearchIcon />}
+                >
                   <TextInput
                     name="q"
                     type="search"
                     maxLength={100}
                     defaultValue={query}
-                    placeholder="Search patient, chip #, or owner…"
-                    aria-label="Search patient, chip number, or owner"
+                    placeholder="Search patient, Pet ID, or owner…"
+                    aria-label="Search patient, Pet ID, or owner"
                   />
                 </InputGroup>
-                <Button type="submit" size="sm" variant="secondary">
-                  Search
-                </Button>
               </form>
             </search>
           )}
