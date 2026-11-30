@@ -2,6 +2,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
+import { OWNER_DEMO_ACCOUNT } from "@/app/shared/config/demo-accounts";
 import { ROUTES } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
 import { isDemoMode } from "@/app/shared/server/env";
@@ -43,9 +44,12 @@ type Session = { token: string } | { demo: true };
 
 /** Session lookup usable anywhere on the server (renders and actions). */
 async function resolveSession(): Promise<Session> {
-  if (isDemoMode()) return { demo: true };
   const token = await getSessionToken();
   if (!token) redirect(ROUTES.login);
+  if (isDemoMode()) {
+    if (token !== OWNER_DEMO_ACCOUNT.token) redirect(ROUTES.login);
+    return { demo: true };
+  }
   return { token };
 }
 

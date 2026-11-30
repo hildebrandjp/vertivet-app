@@ -142,13 +142,6 @@ export function PracticeShell({
   query: string;
   children: ReactNode;
 }) {
-  const active = overview.queue.find(({ status }) => status === "in_exam");
-  const isSchedule = view === "queue";
-  const isSettings = view === "settings";
-  const isDiagnostics = view === "diagnostics";
-  const activeName =
-    active && overview.patients.find(({ id }) => id === active.patientId)?.name;
-  const registryView = view === "patients" || view === "owners";
   const name =
     [clinician.firstName, clinician.lastName].filter(Boolean).join(" ") ||
     "Clinic team member";
@@ -168,87 +161,44 @@ export function PracticeShell({
       <div className={shellStyles.body}>
         <header className={cx(shellStyles.topbar, styles.topbar)}>
           <MobileNav key={view}>{sidebar}</MobileNav>
-          {isSettings ? null : isSchedule ? (
-            <Badge
-              variant="soft"
-              shape="pill"
-              dot
-              className={styles.scheduleStatus}
+          <search
+            aria-label="Clinical patient lookup"
+            className={styles.search}
+          >
+            <form
+              action={ROUTES.clinicalDashboard}
+              className={styles.searchForm}
             >
-              {overview.room}
-              {activeName
-                ? ` · ${activeName} in session`
-                : active
-                  ? " · In Session"
-                  : ""}
-            </Badge>
-          ) : registryView || isDiagnostics ? (
-            <ButtonLink
-              href={isDiagnostics ? "#diagnostic-search" : "#registry-search"}
-              size="sm"
-              variant="secondary"
-              className={styles.search}
-              startIcon={<SearchIcon />}
-              aria-label={
-                isDiagnostics
-                  ? "Go to diagnostic order search"
-                  : "Go to registry search"
-              }
-            />
-          ) : (
-            <search
-              aria-label="Clinical patient lookup"
-              className={styles.search}
-            >
-              <form
-                action={ROUTES.clinicalDashboard}
-                className={styles.searchForm}
+              <input type="hidden" name="view" value="patients" />
+              <InputGroup
+                className={styles.searchInput}
+                size="sm"
+                startAddon={<SearchIcon />}
               >
-                <input type="hidden" name="view" value="patients" />
-                <InputGroup
-                  className={styles.searchInput}
-                  size="sm"
-                  startAddon={<SearchIcon />}
-                >
-                  <TextInput
-                    name="q"
-                    type="search"
-                    maxLength={100}
-                    defaultValue={query}
-                    placeholder="Search patient, Pet ID, or owner…"
-                    aria-label="Search patient, Pet ID, or owner"
-                  />
-                </InputGroup>
-              </form>
-            </search>
-          )}
-          {!isSchedule && !isDiagnostics && !isSettings && (
-            <ButtonLink
-              href={`${ROUTES.clinicalDashboard}#clinical-alerts`}
-              size="sm"
-              variant="secondary"
-              startIcon={<BellIcon />}
-              aria-label="Clinical alerts"
-            />
-          )}
-          {registryView || isSchedule || isDiagnostics || isSettings ? (
-            <div
-              className={cx(
-                styles.account,
-                isSettings && styles.scheduleStatus,
-              )}
-            >
-              <Avatar name={name} decorative />
-              <Text variant="label" tone="heading">
-                {name}
-              </Text>
-            </div>
-          ) : (
-            <Badge variant="soft" shape="pill" dot>
-              {overview.room}
-              {active ? " (In Session)" : ""}
-            </Badge>
-          )}
+                <TextInput
+                  name="q"
+                  type="search"
+                  maxLength={100}
+                  defaultValue={query}
+                  placeholder="Search patient, Pet ID, or owner…"
+                  aria-label="Search patient, Pet ID, or owner"
+                />
+              </InputGroup>
+            </form>
+          </search>
+          <ButtonLink
+            href={`${ROUTES.clinicalDashboard}#clinical-alerts`}
+            size="sm"
+            variant="secondary"
+            startIcon={<BellIcon />}
+            aria-label="Clinical alerts"
+          />
+          <div className={styles.account}>
+            <Avatar name={name} decorative />
+            <Text variant="label" tone="heading">
+              {name}
+            </Text>
+          </div>
         </header>
         <main
           id="clinical-main"

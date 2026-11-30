@@ -3,7 +3,6 @@ import Link from "next/link";
 import { LoginForm } from "@/app/(auth)/_components/LoginForm";
 import { ROUTES } from "@/app/shared/config/routes";
 import { isDemoMode } from "@/app/shared/server/env";
-import { Button } from "@/app/shared/ui/Button";
 import {
   CalendarIcon,
   FileTextIcon,
@@ -12,7 +11,7 @@ import {
 import { Logo } from "@/app/shared/ui/Logo";
 import { TextLink } from "@/app/shared/ui/TextLink";
 import { Heading, Text } from "@/app/shared/ui/Typography";
-import { enterClinicalDemo, loginClinician } from "./actions";
+import { loginClinician } from "./actions";
 import styles from "./login.module.css";
 
 export const metadata: Metadata = {
@@ -31,14 +30,7 @@ export default function ClinicalLogin() {
           <Text tone="muted">
             Sign in to your veterinary practice workspace.
           </Text>
-          <LoginForm action={loginClinician} clinical />
-          {isDemoMode() && (
-            <form action={enterClinicalDemo}>
-              <Button type="submit" variant="secondary" fullWidth>
-                Open Clinical Demo
-              </Button>
-            </form>
-          )}
+          <LoginForm action={loginClinician} clinical demo={isDemoMode()} />
           <TextLink href={ROUTES.login}>Pet owner sign-in</TextLink>
           <TextLink href={ROUTES.requestAccount}>
             Request a clinic account

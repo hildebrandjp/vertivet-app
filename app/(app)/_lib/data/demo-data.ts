@@ -1,4 +1,5 @@
 import "server-only";
+import { OWNER_DEMO_ACCOUNT } from "@/app/shared/config/demo-accounts";
 import type {
   AppNotification,
   Appointment,
@@ -15,10 +16,11 @@ import type {
  */
 
 export const DEMO_USER: User = {
-  id: "u_demo",
-  firstName: "Alex",
-  lastName: "Rivers",
-  email: "alex.rivers@example.com",
+  id: OWNER_DEMO_ACCOUNT.id,
+  firstName: OWNER_DEMO_ACCOUNT.firstName,
+  lastName: OWNER_DEMO_ACCOUNT.lastName,
+  email: OWNER_DEMO_ACCOUNT.email,
+  role: OWNER_DEMO_ACCOUNT.role,
 };
 
 export const DEMO_PETS: Pet[] = [

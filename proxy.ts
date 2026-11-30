@@ -1,7 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { ROUTES } from "./app/shared/config/routes";
 import { SESSION_COOKIE } from "./app/shared/config/session";
-import { isDemoMode } from "./app/shared/server/env";
 
 /**
  * Optimistic auth gate: send visitors without a session cookie to the
@@ -19,7 +18,7 @@ export function proxy(request: NextRequest) {
       ? NextResponse.next()
       : NextResponse.redirect(new URL(ROUTES.clinicalLogin, request.url));
   }
-  if (isDemoMode() || request.cookies.has(SESSION_COOKIE)) {
+  if (request.cookies.has(SESSION_COOKIE)) {
     return NextResponse.next();
   }
   return NextResponse.redirect(new URL(ROUTES.login, request.url));

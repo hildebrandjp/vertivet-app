@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { findDemoAccount } from "../config/demo-accounts";
 import { ROUTES } from "../config/routes";
 import { apiRequest } from "./api-client";
 import { isDemoMode } from "./env";
@@ -11,8 +12,6 @@ export interface Clinician {
   lastName: string;
   role: "veterinarian" | "clinic_staff" | "clinic_admin";
 }
-
-export const CLINICAL_DEMO_TOKEN = "vertivet-clinical-demo";
 
 export async function lookupClinician(
   token: string,
@@ -41,13 +40,15 @@ export type ClinicalSession =
 export const requireClinician = cache(async (): Promise<ClinicalSession> => {
   const token = await getSessionToken();
   if (!token) redirect(ROUTES.clinicalLogin);
-  if (isDemoMode() && token === CLINICAL_DEMO_TOKEN) {
+  if (isDemoMode()) {
+    const account = findDemoAccount(token);
+    if (!account || account.role === "owner") redirect(ROUTES.clinicalLogin);
     return {
       demo: true,
       clinician: {
-        firstName: "Sarah",
-        lastName: "Jenkins",
-        role: "veterinarian",
+        firstName: account.firstName,
+        lastName: account.lastName,
+        role: account.role,
       },
     };
   }

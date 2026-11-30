@@ -7,7 +7,7 @@ export function getApiBaseUrl(): string | undefined {
 
 /**
  * Demo mode: local development with no API configured. The app then serves
- * fixture data and skips the login wall so screens can be built offline.
+ * fixture data and provides one-click demo accounts for offline use.
  * It can never be on in production builds.
  */
 export function isDemoMode(): boolean {
