@@ -1,0 +1,20 @@
+# Production stack. CI copies this file to the VPS deploy directory, where a
+# .env file next to it holds API_BASE_URL and VERTIVET_ORIGIN.
+name: vertivet
+
+services:
+  web:
+    image: ghcr.io/yasexxx/vertivet-app:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      API_BASE_URL: ${API_BASE_URL:?set API_BASE_URL in .env}
+      # Public HTTPS origin; required when TLS terminates at a reverse proxy.
+      VERTIVET_ORIGIN: ${VERTIVET_ORIGIN:?set VERTIVET_ORIGIN in .env}
+    ports:
+      # Host-only; put your TLS reverse proxy in front of it.
+      - "127.0.0.1:3020:3000"
+    volumes:
+      - data:/app/.data
+
+volumes:
+  data:
