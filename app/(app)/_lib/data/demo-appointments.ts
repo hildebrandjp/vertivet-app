@@ -27,7 +27,7 @@ function isSavedVisit(value: unknown): value is Appointment {
   );
 }
 
-async function savedVisits(): Promise<Appointment[]> {
+export async function getSavedDemoAppointments(): Promise<Appointment[]> {
   const value = (await cookies()).get(COOKIE_NAME)?.value;
   if (!value) return [];
   try {
@@ -40,14 +40,17 @@ async function savedVisits(): Promise<Appointment[]> {
 
 export async function getDemoAppointments(): Promise<Appointment[]> {
   const visits = new Map(demoAppointments().map((visit) => [visit.id, visit]));
-  for (const visit of await savedVisits()) visits.set(visit.id, visit);
+  for (const visit of await getSavedDemoAppointments())
+    visits.set(visit.id, visit);
   return [...visits.values()];
 }
 
 export async function saveDemoAppointment(
   visit: Appointment,
 ): Promise<boolean> {
-  const visits = (await savedVisits()).filter(({ id }) => id !== visit.id);
+  const visits = (await getSavedDemoAppointments()).filter(
+    ({ id }) => id !== visit.id,
+  );
   const value = JSON.stringify([...visits, visit]);
   if (encodeURIComponent(value).length > 3800) return false;
   (await cookies()).set(COOKIE_NAME, value, {

@@ -6,10 +6,9 @@ import { ROUTES } from "@/app/shared/config/routes";
 import type { Clinician } from "@/app/shared/server/clinical-session";
 import { Avatar } from "@/app/shared/ui/Avatar";
 import { Badge } from "@/app/shared/ui/Badge";
-import { Button, ButtonLink } from "@/app/shared/ui/Button";
+import { Button } from "@/app/shared/ui/Button";
 import { InputGroup } from "@/app/shared/ui/InputGroup";
 import {
-  BellIcon,
   CalendarIcon,
   FileTextIcon,
   HeartIcon,
@@ -20,6 +19,7 @@ import {
   StethoscopeIcon,
 } from "@/app/shared/ui/icons";
 import { Logo } from "@/app/shared/ui/Logo";
+import { NotificationsMenu } from "@/app/shared/ui/NotificationsMenu";
 import { Sidebar } from "@/app/shared/ui/Sidebar";
 import { TextInput } from "@/app/shared/ui/TextInput";
 import { Text } from "@/app/shared/ui/Typography";
@@ -132,12 +132,14 @@ function PracticeSidebar({
 export function PracticeShell({
   clinician,
   overview,
+  notificationScope,
   view,
   query,
   children,
 }: {
   clinician: Clinician;
   overview: PracticeOverview;
+  notificationScope: string;
   view: PracticeView;
   query: string;
   children: ReactNode;
@@ -186,12 +188,16 @@ export function PracticeShell({
               </InputGroup>
             </form>
           </search>
-          <ButtonLink
-            href={`${ROUTES.clinicalDashboard}#clinical-alerts`}
-            size="sm"
-            variant="secondary"
-            startIcon={<BellIcon />}
-            aria-label="Clinical alerts"
+          <NotificationsMenu
+            key={notificationScope}
+            scope={notificationScope}
+            notifications={overview.alerts
+              .slice(0, 10)
+              .map(({ id, title }) => ({
+                id,
+                title,
+                href: `${ROUTES.clinicalDashboard}#clinical-alert-${encodeURIComponent(id)}`,
+              }))}
           />
           <div className={styles.account}>
             <Avatar name={name} decorative />

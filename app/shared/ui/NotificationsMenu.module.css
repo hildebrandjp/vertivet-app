@@ -36,3 +36,24 @@
   border: 1.5px solid var(--color-surface);
   border-radius: var(--radius-full);
 }
+
+.notifications [role="menu"] {
+  width: min(17rem, calc(100vw - var(--space-6)));
+  min-width: 0;
+  max-height: min(24rem, 65dvh);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .notifications > div[data-align="end"] {
+    position: fixed;
+    inset-inline: var(--space-2);
+    top: auto;
+    margin-block-start: var(--space-1);
+  }
+
+  .notifications [role="menu"] {
+    width: 100%;
+  }
+}

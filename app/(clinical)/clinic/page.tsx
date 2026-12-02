@@ -40,13 +40,17 @@ async function Practice({
   const inRegistry = view === "patients" || view === "owners";
   const filters = readRegistryQuery(params);
   const orderFilters = readOrderQuery(params);
-  const [{ clinician, overview, demo }, registry, orders, practiceSettings] =
-    await Promise.all([
-      getPractice(),
-      inRegistry ? getRegistry(filters) : null,
-      view === "diagnostics" ? getOrders(orderFilters) : null,
-      view === "settings" ? getClinicalSettings() : null,
-    ]);
+  const [
+    { clinician, overview, demo, notificationScope },
+    registry,
+    orders,
+    practiceSettings,
+  ] = await Promise.all([
+    getPractice(),
+    inRegistry ? getRegistry(filters) : null,
+    view === "diagnostics" ? getOrders(orderFilters) : null,
+    view === "settings" ? getClinicalSettings() : null,
+  ]);
   const scheduleQuery = readScheduleQuery(params, overview.date);
   const schedule = view === "queue" ? await getSchedule(scheduleQuery) : null;
   const inExam = overview.queue.filter(({ status }) => status === "in_exam");
@@ -65,6 +69,7 @@ async function Practice({
     <PracticeShell
       clinician={clinician}
       overview={overview}
+      notificationScope={notificationScope}
       view={view}
       query={filters.query}
     >

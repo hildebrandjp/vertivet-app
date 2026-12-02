@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Alert } from "@/app/shared/ui/Alert";
 import { Button } from "@/app/shared/ui/Button";
 import { Card } from "@/app/shared/ui/Card";
+import { NotificationsMenu } from "@/app/shared/ui/NotificationsMenu";
 import { Heading, Text } from "@/app/shared/ui/Typography";
 import {
   type Page,
@@ -21,6 +22,7 @@ const messageFor = (cause: unknown) =>
     : "The request could not be completed.";
 
 function Results<T extends { id: string }>({
+  id,
   title,
   empty,
   offset,
@@ -29,6 +31,7 @@ function Results<T extends { id: string }>({
   onPage,
   render,
 }: {
+  id?: string;
   title: string;
   empty: string;
   offset: number;
@@ -38,7 +41,7 @@ function Results<T extends { id: string }>({
   render: (item: T) => ReactNode;
 }) {
   return (
-    <Card padding="lg" className={styles.form}>
+    <Card id={id} padding="lg" className={styles.form}>
       <Heading level={3}>{title}</Heading>
       {page.items.length ? (
         <ul className={styles.list}>
@@ -137,6 +140,23 @@ export function Workspace() {
               <Heading level={2}>{snapshot.member.clinic}</Heading>
               <Text tone="muted">{snapshot.member.name}</Text>
             </div>
+            <NotificationsMenu
+              key={snapshot.notificationScope}
+              scope={`practice:${snapshot.notificationScope}`}
+              notifications={snapshot.upcomingNotifications.map(
+                ({ id, patient, reason, startsAt }) => ({
+                  id,
+                  title: `${patient} · ${reason} · ${new Date(startsAt).toLocaleString()}`,
+                  href: "#practice-appointments",
+                  onSelect: () => {
+                    if (offsets.appointmentOffset > 0) {
+                      run(() => load({ ...offsets, appointmentOffset: 0 }));
+                    }
+                  },
+                }),
+              )}
+              onRefresh={() => run(() => load(offsets))}
+            />
             <Button
               variant="secondary"
               disabled={pending}
@@ -181,6 +201,7 @@ export function Workspace() {
               )}
             />
             <Results
+              id="practice-appointments"
               title="Upcoming Appointments"
               empty="No upcoming appointments."
               page={snapshot.appointments}

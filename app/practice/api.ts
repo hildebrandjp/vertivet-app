@@ -37,6 +37,8 @@ export const api = {
       `query($patientOffset:Int!, $appointmentOffset:Int!) {
         workspace(patientOffset:$patientOffset, appointmentOffset:$appointmentOffset) {
           member { name clinic }
+          notificationScope
+          upcomingNotifications { id patient startsAt reason }
           patients { hasMore items { id name owner species } }
           appointments { hasMore items { id patient startsAt reason } }
         }

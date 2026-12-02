@@ -17,6 +17,7 @@ import {
   type Patient,
   type RegisterPatientInput,
   SPECIES,
+  WORKSPACE_NOTIFICATION_LIMIT,
   WORKSPACE_PAGE_SIZE,
 } from "../../../shared/practice/contracts";
 
@@ -162,13 +163,21 @@ export function practice(store: PracticeStore) {
       )
         throw new PracticeError("Choose a valid results page.");
       const limit = WORKSPACE_PAGE_SIZE + 1;
-      const [patients, appointments] = await Promise.all([
+      const [patients, appointments, upcoming] = await Promise.all([
         store.patients(member.clinicId, patientOffset, limit),
         store.appointments(member.clinicId, appointmentOffset, limit),
+        appointmentOffset > 0
+          ? store.appointments(member.clinicId, 0, WORKSPACE_NOTIFICATION_LIMIT)
+          : null,
       ]);
       const { name, clinic } = member;
       return {
         member: { name, clinic },
+        notificationScope: createHash("sha256")
+          .update(JSON.stringify([member.clinicId, member.userId]))
+          .digest("hex"),
+        upcomingNotifications:
+          upcoming ?? appointments.slice(0, WORKSPACE_NOTIFICATION_LIMIT),
         patients: {
           items: patients.slice(0, WORKSPACE_PAGE_SIZE),
           hasMore: patients.length === limit,

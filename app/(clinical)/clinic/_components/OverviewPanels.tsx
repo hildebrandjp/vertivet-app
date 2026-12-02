@@ -171,14 +171,11 @@ export function AlertsPanel({
       </Heading>
       {alerts.length ? (
         alerts.map((alert) => (
-          <Alert
-            key={alert.id}
-            tone={alert.tone}
-            variant="callout"
-            title={alert.title}
-          >
-            {alert.description}
-          </Alert>
+          <div key={alert.id} id={`clinical-alert-${alert.id}`}>
+            <Alert tone={alert.tone} variant="callout" title={alert.title}>
+              {alert.description}
+            </Alert>
+          </div>
         ))
       ) : (
         <Text tone="muted">No active clinical alerts.</Text>

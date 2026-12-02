@@ -32,7 +32,13 @@ const schema = buildSchema(`
   type Appointment { id: ID!, patient: String!, startsAt: String!, reason: String! }
   type PatientPage { items: [Patient!]!, hasMore: Boolean! }
   type AppointmentPage { items: [Appointment!]!, hasMore: Boolean! }
-  type Workspace { member: Member!, patients: PatientPage!, appointments: AppointmentPage! }
+  type Workspace {
+    member: Member!
+    patients: PatientPage!
+    appointments: AppointmentPage!
+    notificationScope: String!
+    upcomingNotifications: [Appointment!]!
+  }
   type Query {
     me: Member
     patients: [Patient!]!

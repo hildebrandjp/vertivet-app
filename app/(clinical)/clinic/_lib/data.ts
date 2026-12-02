@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { ROUTES } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
@@ -12,6 +13,7 @@ export async function getPractice() {
     return {
       clinician: session.clinician,
       demo: true,
+      notificationScope: `clinical-demo:${session.clinician.role}`,
       overview: await getDemoOverview(),
     };
   const result = await apiRequest<PracticeOverview>("/clinical/overview", {
@@ -21,7 +23,12 @@ export async function getPractice() {
     redirect(ROUTES.clinicalLogin);
   if (!result.ok || !result.data)
     throw new Error("Could not load the clinical overview.");
-  return { clinician: session.clinician, demo: false, overview: result.data };
+  return {
+    clinician: session.clinician,
+    demo: false,
+    notificationScope: `clinical:${createHash("sha256").update(session.token).digest("hex")}`,
+    overview: result.data,
+  };
 }
 
 export async function updatePractice(change: ClinicalChange): Promise<boolean> {

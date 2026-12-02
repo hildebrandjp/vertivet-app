@@ -17,6 +17,7 @@ export const MEMBERSHIP_ROLE = {
 } as const;
 
 export const WORKSPACE_PAGE_SIZE = 20;
+export const WORKSPACE_NOTIFICATION_LIMIT = 10;
 export const PRACTICE_GRAPHQL = {
   path: "/api/graphql",
   mediaType: "application/json",
@@ -50,6 +51,8 @@ export type Appointment = {
 export type Page<T> = { items: T[]; hasMore: boolean };
 export type WorkspaceSnapshot = {
   member: MemberSummary;
+  notificationScope: string;
+  upcomingNotifications: Appointment[];
   patients: Page<Patient>;
   appointments: Page<Appointment>;
 };

@@ -28,5 +28,5 @@ export const routeTo = {
     `${ROUTES.medicalRecords}?${new URLSearchParams(recordId ? { petId, recordId } : { petId })}`,
   pet: (id: string) => `${ROUTES.pets}/${encodeURIComponent(id)}`,
   appointment: (id: string) =>
-    `${ROUTES.appointments}/${encodeURIComponent(id)}`,
+    `${ROUTES.appointments}?${new URLSearchParams({ visit: id })}`,
 };

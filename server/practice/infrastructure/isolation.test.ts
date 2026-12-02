@@ -109,6 +109,23 @@ test("SQLite and GraphQL isolate clinic data and revoke sessions", async () => {
       [`Patient ${String(WORKSPACE_PAGE_SIZE - 1).padStart(2, "0")}`],
     );
     assert.equal(second.patients.hasMore, false);
+    const otherClinic = await service.member(beta);
+    assert(otherClinic);
+    const otherWorkspace = await service.workspace(otherClinic, 0, 0);
+    const laterAppointments = await service.workspace(
+      current,
+      0,
+      WORKSPACE_PAGE_SIZE,
+    );
+    assert.equal(first.upcomingNotifications.length, 1);
+    assert.deepEqual(
+      laterAppointments.upcomingNotifications,
+      first.upcomingNotifications,
+    );
+    assert.equal(laterAppointments.appointments.items.length, 0);
+    assert.equal(otherWorkspace.upcomingNotifications.length, 0);
+    assert.notEqual(first.notificationScope, otherWorkspace.notificationScope);
+
     const anonymous = await runPracticeGraphQL(service, {
       query: "{ workspace { member { clinic } } }",
     });
