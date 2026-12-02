@@ -26,10 +26,11 @@ async function AppointmentList({ searchParams }: ListProps) {
     getAppointments(),
     searchParams,
   ]);
-  const query = readVisitQuery(params);
+  const visitId = typeof params.visit === "string" ? params.visit : "";
+  const query = readVisitQuery(visitId ? {} : params);
   const now = new Date();
   const { rows, counts, currentPage, pageCount, total, offset } = selectVisits(
-    visits,
+    visitId ? visits.filter(({ id }) => id === visitId) : visits,
     query,
     +now,
     PAGE_SIZE,
@@ -42,7 +43,15 @@ async function AppointmentList({ searchParams }: ListProps) {
 
   return (
     <>
-      <VisitFilters pets={pets} query={query} counts={counts} />
+      {visitId ? (
+        <div>
+          <ButtonLink href={ROUTES.appointments} variant="secondary" size="sm">
+            Show all visits
+          </ButtonLink>
+        </div>
+      ) : (
+        <VisitFilters pets={pets} query={query} counts={counts} />
+      )}
       <div className={styles.panel}>
         <OwnerVisitsTable
           visits={pageRows}

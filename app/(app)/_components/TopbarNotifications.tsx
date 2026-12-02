@@ -1,8 +1,17 @@
-import { getNotifications } from "../_lib/data/dal";
-import { NotificationsMenu } from "./NotificationsMenu";
+import { NotificationsMenu } from "@/app/shared/ui/NotificationsMenu";
+import { getCurrentUser, getNotifications } from "../_lib/data/dal";
 
-/** Loads notifications on the server and hands plain data to the menu. */
 export async function TopbarNotifications() {
-  const notifications = await getNotifications();
-  return <NotificationsMenu notifications={notifications} />;
+  const [user, notifications] = await Promise.all([
+    getCurrentUser(),
+    getNotifications(),
+  ]);
+  const scope = `owner:${user.id}`;
+  return (
+    <NotificationsMenu
+      key={scope}
+      scope={scope}
+      notifications={notifications}
+    />
+  );
 }

@@ -1,3 +1,4 @@
+import { routeTo } from "@/app/shared/config/routes";
 import "server-only";
 import { OWNER_DEMO_ACCOUNT } from "@/app/shared/config/demo-accounts";
 import type {
@@ -201,13 +202,13 @@ export const DEMO_NOTIFICATIONS: AppNotification[] = [
   {
     id: "n1",
     title: "Luna's dental check-up is awaiting confirmation",
-    href: "/appointments/a3",
+    href: routeTo.appointment("a3"),
     read: false,
   },
   {
     id: "n2",
     title: "Milo's vaccination booster is confirmed",
-    href: "/appointments/a2",
+    href: routeTo.appointment("a2"),
     read: true,
   },
 ];

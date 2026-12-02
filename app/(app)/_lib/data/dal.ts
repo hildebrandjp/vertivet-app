@@ -3,13 +3,17 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import { OWNER_DEMO_ACCOUNT } from "@/app/shared/config/demo-accounts";
-import { ROUTES } from "@/app/shared/config/routes";
+import { ROUTES, routeTo } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
 import { isDemoMode } from "@/app/shared/server/env";
 import { getSessionToken } from "@/app/shared/server/session";
 import { canChangeAppointment, isUpcoming } from "./appointment-policy";
 import { appointmentStart } from "./appointment-time";
-import { getDemoAppointments, saveDemoAppointment } from "./demo-appointments";
+import {
+  getDemoAppointments,
+  getSavedDemoAppointments,
+  saveDemoAppointment,
+} from "./demo-appointments";
 import {
   DEMO_NAV_COUNTS,
   DEMO_NOTIFICATIONS,
@@ -53,9 +57,9 @@ async function resolveSession(): Promise<Session> {
   return { token };
 }
 
-/** For rendering: also opts demo mode into request-time rendering. */
+/** Keep authenticated reads outside the prerendered shell. */
 export const verifySession = cache(async (): Promise<Session> => {
-  if (isDemoMode()) await connection();
+  await connection();
   return resolveSession();
 });
 
@@ -155,8 +159,81 @@ export const getNavCounts = cache(async (): Promise<NavCounts> => {
   return load<NavCounts>("/me/counts", DEMO_NAV_COUNTS, session);
 });
 
-export const getNotifications = cache(() =>
-  load<AppNotification[]>("/notifications?limit=10", DEMO_NOTIFICATIONS),
+function notificationHref(value: unknown): string | undefined {
+  if (
+    typeof value !== "string" ||
+    !/^\/(?![\s/\\])/.test(value) ||
+    /[\\\t\n\r]/.test(value)
+  )
+    return undefined;
+  // Older notifications linked to an appointment detail route that never shipped.
+  const visit = /^\/appointments\/([^/?#]+)(?:[?#].*)?$/.exec(value)?.[1];
+  if (!visit || visit === "new") return value;
+  try {
+    return routeTo.appointment(decodeURIComponent(visit));
+  } catch {
+    return ROUTES.appointments;
+  }
+}
+
+export const getNotifications = cache(
+  async (): Promise<AppNotification[] | null> => {
+    const session = await verifySession();
+    if ("demo" in session) {
+      const changed = (await getSavedDemoAppointments()).reverse();
+      const changedLinks = new Set(
+        changed.map(({ id }) => routeTo.appointment(id)),
+      );
+      const statuses: Record<Appointment["status"], string> = {
+        pending: "awaiting confirmation",
+        confirmed: "confirmed",
+        cancelled: "cancelled",
+        completed: "completed",
+      };
+      return [
+        ...changed.map(({ id, service, status, startsAt }) => ({
+          id: `${id}:${status}:${startsAt}`,
+          title: `${service} · ${statuses[status]}`,
+          href: routeTo.appointment(id),
+          read: false,
+        })),
+        ...DEMO_NOTIFICATIONS.filter(
+          ({ href }) => !href || !changedLinks.has(href),
+        ),
+      ].slice(0, 10);
+    }
+
+    const result = await apiRequest<AppNotification[]>(
+      "/notifications?limit=10",
+      {
+        token: session.token,
+      },
+    );
+    if (!result.ok) {
+      if (result.failure === "unauthorized") redirect(ROUTES.login);
+      return null;
+    }
+    if (!Array.isArray(result.data)) return null;
+    const notifications = new Map<string, AppNotification>();
+    for (const item of result.data) {
+      if (
+        !item ||
+        typeof item.id !== "string" ||
+        !item.id ||
+        typeof item.title !== "string" ||
+        !item.title.trim()
+      )
+        continue;
+      notifications.set(item.id, {
+        id: item.id,
+        title: item.title,
+        read: item.read === true,
+        href: notificationHref(item.href),
+      });
+      if (notifications.size === 10) break;
+    }
+    return [...notifications.values()];
+  },
 );
 
 async function loadAppointments(session: Session, query = "") {
