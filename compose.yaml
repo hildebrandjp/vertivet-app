@@ -4,7 +4,7 @@ name: vertivet
 
 services:
   web:
-    image: ghcr.io/yasexxx/vertivet-app:${IMAGE_TAG:-latest}
+    image: ${IMAGE_REPOSITORY:-ghcr.io/yasexxx/vertivet-app}:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
       API_BASE_URL: ${API_BASE_URL:?set API_BASE_URL in .env}
