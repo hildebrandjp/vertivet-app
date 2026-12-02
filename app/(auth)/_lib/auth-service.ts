@@ -46,7 +46,7 @@ export async function authenticate(
     return { ok: false, code: toCode(result.failure, "invalid_credentials") };
   }
   const token = result.data?.token;
-  return typeof token === "string" && token
+  return typeof token === "string" && /^[A-Za-z0-9._~+/=-]{1,3000}$/.test(token)
     ? { ok: true, token }
     : { ok: false, code: "unavailable" };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { ROUTES } from "@/app/shared/config/routes";
 import { useActionForm } from "@/app/shared/hooks/useActionForm";
 import { Button } from "@/app/shared/ui/Button";
@@ -36,6 +36,14 @@ export function LoginForm({
     accounts: readonly { email: string; label: string }[];
   };
 }) {
+  useEffect(() => {
+    function recheckRestoredPage(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pageshow", recheckRestoredPage);
+    return () => window.removeEventListener("pageshow", recheckRestoredPage);
+  }, []);
+
   const [demoEmail, setDemoEmail] = useState(demo?.accounts[0]?.email);
   const demoAccountId = useId();
   const form = useActionForm({

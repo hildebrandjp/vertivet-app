@@ -2,11 +2,12 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
-import { OWNER_DEMO_ACCOUNT } from "@/app/shared/config/demo-accounts";
 import { ROUTES, routeTo } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
-import { isDemoMode } from "@/app/shared/server/env";
-import { getSessionToken } from "@/app/shared/server/session";
+import {
+  getPortalSession,
+  redirectIfSessionEnded,
+} from "@/app/shared/server/portal-session";
 import { canChangeAppointment, isUpcoming } from "./appointment-policy";
 import { appointmentStart } from "./appointment-time";
 import {
@@ -44,18 +45,14 @@ import type {
  * Callers must render inside <Suspense> (session reads are request-time).
  */
 
-type Session = { token: string } | { demo: true };
-
 /** Session lookup usable anywhere on the server (renders and actions). */
-async function resolveSession(): Promise<Session> {
-  const token = await getSessionToken();
-  if (!token) redirect(ROUTES.login);
-  if (isDemoMode()) {
-    if (token !== OWNER_DEMO_ACCOUNT.token) redirect(ROUTES.login);
-    return { demo: true };
-  }
-  return { token };
+async function resolveSession() {
+  const session = await getPortalSession();
+  if (session?.portal !== "owner") redirect(ROUTES.login);
+  return session;
 }
+
+type Session = Awaited<ReturnType<typeof resolveSession>>;
 
 /** Keep authenticated reads outside the prerendered shell. */
 export const verifySession = cache(async (): Promise<Session> => {
@@ -69,18 +66,19 @@ async function load<T>(
   session?: Session,
 ): Promise<T> {
   const active = session ?? (await verifySession());
-  if ("demo" in active) return demoValue;
+  if (active.demo) return demoValue;
 
   const result = await apiRequest<T>(path, { token: active.token });
   if (result.ok && result.data !== null) return result.data;
-  if (!result.ok && result.failure === "unauthorized") redirect(ROUTES.login);
+  if (!result.ok && result.failure === "unauthorized")
+    await redirectIfSessionEnded("owner", active.token);
   // Surfaces in the nearest error boundary (app/(app)/error.tsx).
   throw new Error(`Could not load ${path}`);
 }
 
 export const getCurrentUser = cache(async (): Promise<User> => {
   const session = await verifySession();
-  if (!("demo" in session)) return load<User>("/me", DEMO_USER, session);
+  if (!session.demo) return session.owner;
   const { fullName, email, avatarUrl } = await getDemoSettings();
   const [firstName, ...rest] = fullName.split(/\s+/);
   return {
@@ -94,12 +92,13 @@ export const getCurrentUser = cache(async (): Promise<User> => {
 
 async function loadOwnerSettings(
   session: Extract<Session, { token: string }>,
-  profile = load<User>("/me", DEMO_USER, session),
 ): Promise<OwnerSettings> {
-  const [user, preferences] = await Promise.all([
-    profile,
-    load<Partial<OwnerSettings>>("/me/settings", {}, session),
-  ]);
+  const user = session.owner;
+  const preferences = await load<Partial<OwnerSettings>>(
+    "/me/settings",
+    {},
+    session,
+  );
   return {
     fullName: [user.firstName, user.lastName].filter(Boolean).join(" "),
     email: user.email,
@@ -115,10 +114,10 @@ async function loadOwnerSettings(
 
 export const getOwnerSettings = cache(async () => {
   const session = await verifySession();
-  return "demo" in session
+  return session.demo
     ? { settings: await getDemoSettings(), demo: true }
     : {
-        settings: await loadOwnerSettings(session, getCurrentUser()),
+        settings: await loadOwnerSettings(session),
         demo: false,
       };
 });
@@ -128,7 +127,7 @@ export async function updateOwnerSettings(
   photo?: File,
 ): Promise<OwnerSettings | null> {
   const session = await resolveSession();
-  if ("demo" in session) return saveDemoSettings(input, photo);
+  if (session.demo) return saveDemoSettings(input, photo);
   let body: OwnerPreferences | FormData = input;
   if (photo) {
     body = new FormData();
@@ -141,19 +140,20 @@ export async function updateOwnerSettings(
     token: session.token,
   });
   if (result.ok) return result.data ?? loadOwnerSettings(session);
-  if (result.failure === "unauthorized") redirect(ROUTES.login);
+  if (result.failure === "unauthorized")
+    await redirectIfSessionEnded("owner", session.token);
   return null;
 }
 
 async function loadPets(session: Session): Promise<Pet[]> {
-  return "demo" in session ? getDemoPets() : load<Pet[]>("/pets", [], session);
+  return session.demo ? getDemoPets() : load<Pet[]>("/pets", [], session);
 }
 
 export const getPets = cache(async () => loadPets(await verifySession()));
 
 export const getNavCounts = cache(async (): Promise<NavCounts> => {
   const session = await verifySession();
-  if ("demo" in session) {
+  if (session.demo) {
     return { ...DEMO_NAV_COUNTS, pets: (await getPets()).length };
   }
   return load<NavCounts>("/me/counts", DEMO_NAV_COUNTS, session);
@@ -179,7 +179,7 @@ function notificationHref(value: unknown): string | undefined {
 export const getNotifications = cache(
   async (): Promise<AppNotification[] | null> => {
     const session = await verifySession();
-    if ("demo" in session) {
+    if (session.demo) {
       const changed = (await getSavedDemoAppointments()).reverse();
       const changedLinks = new Set(
         changed.map(({ id }) => routeTo.appointment(id)),
@@ -210,7 +210,8 @@ export const getNotifications = cache(
       },
     );
     if (!result.ok) {
-      if (result.failure === "unauthorized") redirect(ROUTES.login);
+      if (result.failure === "unauthorized")
+        await redirectIfSessionEnded("owner", session.token);
       return null;
     }
     if (!Array.isArray(result.data)) return null;
@@ -237,7 +238,7 @@ export const getNotifications = cache(
 );
 
 async function loadAppointments(session: Session, query = "") {
-  if ("demo" in session) return getDemoAppointments();
+  if (session.demo) return getDemoAppointments();
   return load<Appointment[]>(`/appointments${query}`, [], session);
 }
 
@@ -247,7 +248,7 @@ export const getUpcomingAppointments = cache(async (limit: number) => {
     session,
     `?upcoming=true&limit=${limit}`,
   );
-  if (!("demo" in session)) return visits;
+  if (!session.demo) return visits;
   const now = Date.now();
   return visits
     .filter((visit) => isUpcoming(visit, now))
@@ -315,7 +316,7 @@ export async function createAppointment(
   input: NewAppointment,
 ): Promise<CreateAppointmentResult> {
   const session = await resolveSession();
-  if ("demo" in session) {
+  if (session.demo) {
     const service = DEMO_SERVICES.find(({ id }) => id === input.serviceId);
     if (!service) return { ok: false, reason: "rejected" };
     const schedule = await findSchedule(
@@ -357,7 +358,8 @@ export async function createAppointment(
       status: result.data?.status === "confirmed" ? "confirmed" : "pending",
       emailSent: result.data?.emailSent === true,
     };
-  if (result.failure === "unauthorized") redirect(ROUTES.login);
+  if (result.failure === "unauthorized")
+    await redirectIfSessionEnded("owner", session.token);
   if (result.status === 409) return { ok: false, reason: "slot_taken" };
   return {
     ok: false,
@@ -371,7 +373,7 @@ async function loadAvailableSlots(
   session: Session,
 ) {
   const query = new URLSearchParams({ serviceId, date });
-  if (!("demo" in session))
+  if (!session.demo)
     return load<TimeSlot[]>(`/availability?${query}`, [], session);
 
   const visits = await getDemoAppointments();
@@ -438,7 +440,7 @@ export async function changeAppointment(
     if (!schedule) return "slot_taken";
   }
 
-  if ("demo" in session) {
+  if (session.demo) {
     const saved = await saveDemoAppointment({ ...visit, status, ...schedule });
     return saved ? "saved" : "failed";
   }
@@ -452,7 +454,8 @@ export async function changeAppointment(
     token: session.token,
   });
   if (result.ok) return "saved";
-  if (result.failure === "unauthorized") redirect(ROUTES.login);
+  if (result.failure === "unauthorized")
+    await redirectIfSessionEnded("owner", session.token);
   if (result.status === 409)
     return change.kind === "reschedule" ? "slot_taken" : "changed";
   return "failed";
@@ -462,7 +465,7 @@ export async function createPet(
   input: NewPet,
 ): Promise<"saved" | "limited" | "failed"> {
   const session = await resolveSession();
-  if ("demo" in session) return (await addDemoPet(input)) ? "saved" : "limited";
+  if (session.demo) return (await addDemoPet(input)) ? "saved" : "limited";
 
   const result = await apiRequest("/pets", {
     method: "POST",
@@ -470,6 +473,7 @@ export async function createPet(
     token: session.token,
   });
   if (result.ok) return "saved";
-  if (result.failure === "unauthorized") redirect(ROUTES.login);
+  if (result.failure === "unauthorized")
+    await redirectIfSessionEnded("owner", session.token);
   return "failed";
 }

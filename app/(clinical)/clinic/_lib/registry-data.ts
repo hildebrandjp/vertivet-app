@@ -1,8 +1,7 @@
 import "server-only";
-import { redirect } from "next/navigation";
-import { ROUTES } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
+import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
 import { selectDemoClients } from "./client-directory";
 import { getDemoPractice } from "./demo";
 import {
@@ -35,7 +34,8 @@ export async function getRegistry(query: RegistryQuery): Promise<RegistryPage> {
     `/clinical/registry?${params}`,
     { token: session.token },
   );
-  if (!result.ok && result.status === 401) redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", session.token);
   if (!result.ok || !result.data)
     throw new Error("Could not load the patient registry.");
   return result.data;
@@ -51,6 +51,7 @@ export async function getClientDirectory(): Promise<RegistryOwner[] | null> {
     "/clinical/registry/clients",
     { token: session.token },
   );
-  if (!result.ok && result.status === 401) redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", session.token);
   return result.ok ? result.data : null;
 }

@@ -98,7 +98,14 @@ export function Workspace() {
       .finally(() => {
         if (!controller.signal.aborted) setReady(true);
       });
-    return () => controller.abort();
+    function recheckRestoredPage(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("pageshow", recheckRestoredPage);
+    return () => {
+      controller.abort();
+      window.removeEventListener("pageshow", recheckRestoredPage);
+    };
   }, []);
 
   async function load(next: Offsets) {
@@ -122,7 +129,19 @@ export function Workspace() {
 
   const submit = (work: () => Promise<void>) =>
     run(async () => {
-      await work();
+      try {
+        await work();
+      } catch (error) {
+        // A protected mutation can be the first request after expiry.
+        if (snapshot) {
+          const current = await api.load(FIRST_PAGE).catch(() => undefined);
+          if (current === null) {
+            setSnapshot(null);
+            setOffsets(FIRST_PAGE);
+          }
+        }
+        throw error;
+      }
       await load(offsets);
     });
 
