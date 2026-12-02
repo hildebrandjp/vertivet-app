@@ -35,7 +35,7 @@ export async function signIn(
   const values = { email: input.email.trim(), remember: input.remember };
   let existing: Awaited<ReturnType<typeof getPortalSession>>;
   try {
-    existing = await getPortalSession();
+    existing = await getPortalSession(audience);
   } catch {
     return messageErrorState(AUTH_ERROR_MESSAGES.unavailable, values);
   }
@@ -50,7 +50,7 @@ export async function signIn(
     );
     if (!account || result.data.password !== DEMO_PASSWORD)
       return messageErrorState(AUTH_ERROR_MESSAGES.invalid_credentials, values);
-    await createSession(account.token, {
+    await createSession(audience, account.token, {
       remember: isRemembered(result.data.remember),
     });
     redirect(portalHome(audience), RedirectType.replace);
@@ -72,7 +72,7 @@ export async function signIn(
     return messageErrorState(AUTH_ERROR_MESSAGES.unavailable, values);
   }
 
-  await createSession(auth.token, {
+  await createSession(audience, auth.token, {
     remember: isRemembered(result.data.remember),
   });
   redirect(portalHome(audience), RedirectType.replace);

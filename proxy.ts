@@ -1,6 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { ROUTES } from "./app/shared/config/routes";
-import { SESSION_COOKIE } from "./app/shared/config/session";
+import {
+  LEGACY_SESSION_COOKIE,
+  PORTAL_SESSION_COOKIES,
+} from "./app/shared/config/session";
 
 /**
  * Optimistic auth gate: send visitors without a session cookie to the
@@ -10,18 +13,15 @@ import { SESSION_COOKIE } from "./app/shared/config/session";
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   if (path === ROUTES.clinicalLogin) return NextResponse.next();
-  if (
+  const clinical =
     path === ROUTES.clinicalDashboard ||
-    path.startsWith(`${ROUTES.clinicalDashboard}/`)
-  ) {
-    return request.cookies.has(SESSION_COOKIE)
-      ? NextResponse.next()
-      : NextResponse.redirect(new URL(ROUTES.clinicalLogin, request.url));
-  }
-  if (request.cookies.has(SESSION_COOKIE)) {
+    path.startsWith(`${ROUTES.clinicalDashboard}/`);
+  const { name } = PORTAL_SESSION_COOKIES[clinical ? "clinic" : "owner"];
+  if (request.cookies.has(name) || request.cookies.has(LEGACY_SESSION_COOKIE)) {
     return NextResponse.next();
   }
-  return NextResponse.redirect(new URL(ROUTES.login, request.url));
+  const login = clinical ? ROUTES.clinicalLogin : ROUTES.login;
+  return NextResponse.redirect(new URL(login, request.url));
 }
 
 // Signed-in areas. Matchers must be literals; keep in sync with ROUTES.

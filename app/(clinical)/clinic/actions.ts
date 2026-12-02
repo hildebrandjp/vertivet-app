@@ -170,6 +170,6 @@ export async function logoutClinician() {
       clearDemoOrders(),
       clearDemoSettings(),
     ]);
-  await deleteSession();
+  await deleteSession("clinic");
   redirect(ROUTES.clinicalLogin);
 }

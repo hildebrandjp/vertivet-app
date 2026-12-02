@@ -47,7 +47,7 @@ import type {
 
 /** Session lookup usable anywhere on the server (renders and actions). */
 async function resolveSession() {
-  const session = await getPortalSession();
+  const session = await getPortalSession("owner");
   if (session?.portal !== "owner") redirect(ROUTES.login);
   return session;
 }
