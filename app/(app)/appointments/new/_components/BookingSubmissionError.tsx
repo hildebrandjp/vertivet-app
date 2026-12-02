@@ -7,10 +7,16 @@ import styles from "./review.module.css";
 
 export function BookingSubmissionError({
   problem,
-  onDismiss,
+  actionLabel,
+  onAction,
+  retry,
+  pending,
 }: {
   problem: FormMessage;
-  onDismiss: () => void;
+  actionLabel: string;
+  onAction?: () => void;
+  retry: boolean;
+  pending: boolean;
 }) {
   return (
     <Card padding="lg" className={styles.feedback} role="alert">
@@ -20,13 +26,17 @@ export function BookingSubmissionError({
         icon={<AlertTriangleIcon />}
         title="Booking submission failed"
         actions={
-          <Button variant="secondary" onClick={onDismiss}>
-            Dismiss
+          <Button
+            variant="secondary"
+            type={retry ? "submit" : "button"}
+            disabled={pending}
+            onClick={onAction}
+          >
+            {actionLabel}
           </Button>
         }
       >
-        <strong>{problem.title}.</strong> {problem.message} Please try again or
-        select a different time.
+        <strong>{problem.title}.</strong> {problem.message}
       </StatusPanel>
     </Card>
   );

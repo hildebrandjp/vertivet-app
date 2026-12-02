@@ -16,7 +16,7 @@ export { REMEMBER_ME_DAYS } from "@/app/shared/config/session";
 
 export const validateLogin = createValidator<LoginField>({
   email: [
-    rules.required("Enter your clinic email address."),
+    rules.required("Enter your email address."),
     rules.email("Enter a valid email address."),
     rules.maxLength(254),
   ],

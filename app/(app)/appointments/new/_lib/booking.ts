@@ -115,6 +115,7 @@ export const BOOKING_FIELDS = [
 ] as const;
 export type BookingField = (typeof BOOKING_FIELDS)[number];
 export type BookingState = FormState<BookingField> & {
+  errorCode?: BookingErrorCode;
   receipt?: BookingReceipt;
 };
 export const BOOKING_INITIAL_STATE: BookingState = idleState();
@@ -149,7 +150,8 @@ export const BOOKING_ERRORS: Record<
 > = {
   invalid_selection: {
     title: "Selection unavailable",
-    message: "That pet or service is no longer available. Please start again.",
+    message:
+      "That pet or service is no longer available. Review your pet and service before booking.",
   },
   past_date: {
     title: "Date has passed",

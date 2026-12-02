@@ -26,6 +26,8 @@ export function RegisterForm() {
   });
   const { fieldErrors, clearFieldError, pending, state } = form;
 
+  const errorCount = Object.keys(fieldErrors).length;
+
   if (form.succeeded) {
     return (
       <AuthCard>
@@ -55,6 +57,15 @@ export function RegisterForm() {
         onSubmit={form.onSubmit}
         aria-busy={pending || undefined}
       >
+        {errorCount > 0 && (
+          <output>
+            Check{" "}
+            {errorCount === 1
+              ? "the highlighted field"
+              : `the ${errorCount} highlighted fields`}{" "}
+            below.
+          </output>
+        )}
         <AuthFormRow>
           <Field
             label="First name"
