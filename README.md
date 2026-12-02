@@ -35,6 +35,12 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Demo sign-in
+
+Set `USE_DEMO_ACCOUNT=true` in the application server environment to enable demo sign-in at `/login` and `/clinic/login`. The login forms prefill the demo email and password. Submit the regular login button to open the corresponding dashboard with sample data. The clinical portal defaults to the veterinarian and also offers clinic staff and administrator roles.
+
+For Docker Compose, set the flag in the deployment directory’s `.env` and recreate the web container. Demo mode uses fixtures and needs no `API_BASE_URL`. Set `USE_DEMO_ACCOUNT=false` and configure `API_BASE_URL` to use the real backend. When the flag is unset, local development without an API keeps its demo behavior and production defaults to regular sign-in.
+
 ## Database-backed practice workspace
 
 Use Node.js 24 and Bun 1.4.5. Install dependencies and prepare a local SQLite database:

@@ -12,7 +12,7 @@ import type {
 
 /**
  * Fixtures for demo mode only (development without API_BASE_URL).
- * See isDemoMode() in shared/server/env.ts. Never used in production.
+ * Available only in demo mode. See shared/server/env.ts.
  */
 
 export const DEMO_USER: User = {

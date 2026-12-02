@@ -1,8 +1,8 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import {
-  DEMO_ACCOUNTS,
   DEMO_PASSWORD,
+  getDemoAccounts,
 } from "@/app/shared/config/demo-accounts";
 import { ROUTES } from "@/app/shared/config/routes";
 import {
@@ -33,12 +33,8 @@ export async function signIn(
   if (!result.success) return fieldErrorState(result.fieldErrors, values);
 
   if (isDemoMode()) {
-    const account = DEMO_ACCOUNTS.find(
-      (account) =>
-        account.email === normalizeEmail(result.data.email) &&
-        (audience === "owner"
-          ? account.role === "owner"
-          : account.role !== "owner"),
+    const account = getDemoAccounts(audience).find(
+      (account) => account.email === normalizeEmail(result.data.email),
     );
     if (!account || result.data.password !== DEMO_PASSWORD)
       return messageErrorState(AUTH_ERROR_MESSAGES.invalid_credentials, values);
