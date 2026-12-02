@@ -3,6 +3,7 @@ export const ROUTES = {
   home: "/",
   practice: "/practice",
   login: "/login",
+  register: "/register",
   clinicalLogin: "/clinic/login",
   clinicalDashboard: "/clinic",
   clinicalRegistryExport: "/clinic/registry/export",

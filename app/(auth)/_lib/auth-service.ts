@@ -5,6 +5,7 @@ import type { AuthErrorCode } from "./auth-errors";
 /*
  * API contract (adapt the paths to your backend):
  *   POST /auth/login               { email, password }  -> 200 { token }
+ *   POST /auth/register            PetOwnerRegistration   -> 2xx
  *   POST /auth/password-reset      { email }            -> 2xx
  *   POST /clinic-account-requests  AccountRequest       -> 2xx
  * 401/4xx = rejected, 429 = rate limited, anything else = unavailable.
@@ -13,6 +14,11 @@ import type { AuthErrorCode } from "./auth-errors";
 export interface Credentials {
   email: string;
   password: string;
+}
+
+interface PetOwnerRegistration extends Credentials {
+  firstName: string;
+  lastName: string;
 }
 
 export interface AccountRequest {
@@ -76,4 +82,15 @@ export async function submitAccountRequest(
   });
   if (result.ok) return { ok: true };
   return { ok: false, code: toCode(result.failure, "request_rejected") };
+}
+
+export async function registerPetOwner(
+  registration: PetOwnerRegistration,
+): Promise<ServiceResult> {
+  const result = await apiRequest("/auth/register", {
+    method: "POST",
+    body: { ...registration, role: "owner" },
+  });
+  if (result.ok) return { ok: true };
+  return { ok: false, code: toCode(result.failure, "registration_rejected") };
 }
