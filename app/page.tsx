@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import styles from "./page.module.css";
 import { ROUTES } from "./shared/config/routes";
+import { ButtonLink } from "./shared/ui/Button";
 import {
   ChevronRightIcon,
   FileTextIcon,
@@ -19,7 +20,6 @@ export const metadata: Metadata = {
 
 const workspaces = [
   {
-    id: "pet-owners",
     title: "Pet owners",
     description:
       "Manage appointments and keep your pet’s health records close.",
@@ -28,7 +28,6 @@ const workspaces = [
     Icon: HeartIcon,
   },
   {
-    id: "clinical-teams",
     title: "Clinical teams",
     description:
       "Access patient records and manage your clinic’s daily schedule.",
@@ -37,7 +36,6 @@ const workspaces = [
     Icon: StethoscopeIcon,
   },
   {
-    id: "practices",
     title: "Practice managers",
     description: "Organize your veterinary practice in a dedicated workspace.",
     action: "Open practice workspace",
@@ -48,20 +46,24 @@ const workspaces = [
 
 export default function Home() {
   return (
-    <div className={styles.landing}>
+    <div>
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href={ROUTES.home} aria-label="VertiVet home">
             <Logo showTagline={false} />
           </Link>
           <nav className={styles.nav} aria-label="Main navigation">
-            <a href="#pet-owners">For pet owners</a>
-            <a href="#clinical-teams">For clinics</a>
+            <Link href={ROUTES.clinicalLogin}>Clinical portal</Link>
+            <Link href={ROUTES.practice}>Practice workspace</Link>
           </nav>
-          <Link className={styles.headerAction} href={ROUTES.login}>
-            Sign in
-            <ChevronRightIcon size={16} />
-          </Link>
+          <ButtonLink
+            className={styles.headerAction}
+            href={ROUTES.login}
+            variant="secondary"
+            size="sm"
+          >
+            Pet owner sign-in
+          </ButtonLink>
         </div>
       </header>
 
@@ -72,17 +74,20 @@ export default function Home() {
             <h1 id="home-title" className={styles.title}>
               Better care for
               <br />
-              <em>every pet.</em>
+              <span>every pet.</span>
             </h1>
             <p className={styles.intro}>
               One home for pet owners and veterinary teams. Manage visits, stay
               on top of health records, and keep care moving.
             </p>
             <div className={styles.heroActions}>
-              <Link className={styles.primaryAction} href={ROUTES.login}>
+              <ButtonLink
+                href={ROUTES.login}
+                size="lg"
+                endIcon={<ChevronRightIcon size={17} />}
+              >
                 Pet owner sign-in
-                <ChevronRightIcon size={17} />
-              </Link>
+              </ButtonLink>
               <a className={styles.secondaryAction} href="#workspaces">
                 Explore workspaces
                 <ChevronRightIcon size={16} />
@@ -112,21 +117,19 @@ export default function Home() {
           <div className={styles.sectionInner}>
             <h2 id="workspaces-title">Find your workspace</h2>
             <ul className={styles.workspaceList}>
-              {workspaces.map(
-                ({ id, title, description, action, href, Icon }) => (
-                  <li className={styles.workspaceCard} id={id} key={id}>
-                    <span className={styles.workspaceIcon}>
-                      <Icon size={23} />
-                    </span>
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                    <Link className={styles.workspaceLink} href={href}>
-                      {action}
-                      <ChevronRightIcon size={16} />
-                    </Link>
-                  </li>
-                ),
-              )}
+              {workspaces.map(({ title, description, action, href, Icon }) => (
+                <li className={styles.workspaceCard} key={href}>
+                  <span className={styles.workspaceIcon}>
+                    <Icon size={23} />
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <Link className={styles.workspaceLink} href={href}>
+                    {action}
+                    <ChevronRightIcon size={16} />
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </section>
