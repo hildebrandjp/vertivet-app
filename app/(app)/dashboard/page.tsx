@@ -31,19 +31,7 @@ export default function DashboardPage() {
 
       <div className={styles.columns}>
         <section className={styles.primary} aria-labelledby="upcoming-title">
-          <SectionHeader
-            id="upcoming-title"
-            title="Upcoming Appointments"
-            actions={
-              <ButtonLink
-                href={ROUTES.appointments}
-                variant="secondary"
-                size="sm"
-              >
-                View All
-              </ButtonLink>
-            }
-          />
+          <SectionHeader id="upcoming-title" title="Upcoming Appointments" />
           <Suspense
             fallback={<AppointmentsTableSkeleton rows={UPCOMING_LIMIT} />}
           >
@@ -71,7 +59,7 @@ export default function DashboardPage() {
               fullWidth
               startIcon={<PlusIcon />}
             >
-              Add New Profile
+              Add a pet
             </ButtonLink>
           </section>
         </aside>

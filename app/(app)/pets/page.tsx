@@ -155,7 +155,7 @@ export default function PetsPage() {
         description="Manage profiles, health records, vaccination schedules, and care history."
         actions={
           <ButtonLink href={ROUTES.newPet} startIcon={<PlusIcon />}>
-            Add New Pet
+            Add a pet
           </ButtonLink>
         }
       />

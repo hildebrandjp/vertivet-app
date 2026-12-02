@@ -13,7 +13,6 @@ import {
   SummaryCards,
   VitalsPanel,
 } from "./_components/OverviewPanels";
-import { PatientChart } from "./_components/PatientChart";
 import { PatientRegistry } from "./_components/PatientRegistry";
 import { PracticeShell, readPracticeView } from "./_components/PracticeShell";
 import { QueuePanel } from "./_components/QueuePanel";
@@ -54,8 +53,9 @@ async function Practice({
   const scheduleQuery = readScheduleQuery(params, overview.date);
   const schedule = view === "queue" ? await getSchedule(scheduleQuery) : null;
   const inExam = overview.queue.filter(({ status }) => status === "in_exam");
-  const activePatient = overview.patients.find(
-    ({ id }) => id === inExam[0]?.patientId,
+  const inExamIds = new Set(inExam.map(({ patientId }) => patientId));
+  const activePatients = overview.patients.filter(({ id }) =>
+    inExamIds.has(id),
   );
   const titles = {
     overview: "Clinical Practice Dashboard",
@@ -89,19 +89,7 @@ async function Practice({
           }
           actions={
             view === "overview" ? (
-              <div className={styles.inline}>
-                <ClinicalAction kind="intake" label="+ New Patient Intake" />
-                {activePatient && (
-                  <PatientChart
-                    patient={activePatient}
-                    entries={overview.entries.filter(
-                      ({ patientId }) => patientId === activePatient.id,
-                    )}
-                    label={`Resume ${activePatient.name}’s Consult →`}
-                    primary
-                  />
-                )}
-              </div>
+              <ClinicalAction kind="intake" label="+ New Patient Intake" />
             ) : undefined
           }
         />
@@ -112,7 +100,17 @@ async function Practice({
           <div className={styles.grid}>
             <QueuePanel overview={overview} />
             <div className={styles.panel}>
-              <VitalsPanel patient={activePatient} room={overview.room} />
+              {activePatients.length ? (
+                activePatients.map((patient) => (
+                  <VitalsPanel
+                    key={patient.id}
+                    patient={patient}
+                    room={overview.room}
+                  />
+                ))
+              ) : (
+                <VitalsPanel room={overview.room} />
+              )}
               <AlertsPanel alerts={overview.alerts} />
             </div>
           </div>

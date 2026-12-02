@@ -42,11 +42,11 @@ import {
 } from "./SettingsSections";
 
 const SECTIONS = [
-  { id: "profile", label: "Profile & Owner Details", icon: HeartIcon },
-  { id: "notifications", label: "Notification Alerts", icon: BellIcon },
+  { id: "profile", label: "Contact details", icon: HeartIcon },
+  { id: "notifications", label: "Messages from my clinic", icon: BellIcon },
   {
     id: "clinic",
-    label: "Clinic & Veterinary Facility",
+    label: "Clinic and emergency preferences",
     icon: StethoscopeIcon,
   },
   { id: "plans", label: "Care Plans & Insurance", icon: FileTextIcon },
@@ -139,7 +139,11 @@ export function SettingsWorkspace({
           setErrors(result.fields ?? {});
           setFeedback({ tone: "danger", message: result.message });
           if (result.fields)
-            setSection(result.fields.emergencyPhone ? "clinic" : "profile");
+            setSection(
+              result.fields.emergencyPhone || result.fields.clinicBranch
+                ? "clinic"
+                : "profile",
+            );
           return;
         }
         setSaved(result.settings);
@@ -207,7 +211,7 @@ export function SettingsWorkspace({
                 />
               </>
             )}
-            {(section === "profile" || section === "notifications") && (
+            {section === "notifications" && (
               <NotificationSection draft={draft} onChange={change} />
             )}
             {section === "clinic" && (

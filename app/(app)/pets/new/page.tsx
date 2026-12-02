@@ -6,7 +6,7 @@ import { verifySession } from "../../_lib/data/dal";
 import styles from "../pets.module.css";
 import { PetForm } from "./PetForm";
 
-export const metadata: Metadata = { title: "Add New Pet · VertiVet" };
+export const metadata: Metadata = { title: "Add a pet · VertiVet" };
 
 async function AuthorizedPetForm() {
   await verifySession();
@@ -18,7 +18,7 @@ export default function NewPetPage() {
     <div className={styles.page}>
       <SectionHeader
         as="h1"
-        title="Add New Pet"
+        title="Add a pet"
         description="Create a profile to book visits and keep track of your pet’s care."
       />
       <Card className={styles.formCard} padding="lg">

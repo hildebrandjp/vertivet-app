@@ -47,3 +47,23 @@
   flex-direction: column;
   gap: var(--space-2);
 }
+
+.nextVisit {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  .visitTable {
+    display: none;
+  }
+  .nextVisit {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    overflow-wrap: anywhere;
+  }
+}

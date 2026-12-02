@@ -48,7 +48,7 @@ const BREADCRUMBS: Record<string, BreadcrumbItem[]> = {
   ],
   [ROUTES.newPet]: [
     { label: "My Pets", href: ROUTES.pets },
-    { label: "Add New Pet" },
+    { label: "Add a pet" },
   ],
   [ROUTES.appointments]: [
     { label: "Dashboard", href: ROUTES.dashboard },

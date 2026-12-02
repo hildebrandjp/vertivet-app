@@ -37,7 +37,7 @@ const workspaces = [
   },
   {
     title: "Practice managers",
-    description: "Organize your veterinary practice in a dedicated workspace.",
+    description: "Register patients and coordinate practice appointments.",
     action: "Open practice workspace",
     href: ROUTES.practice,
     Icon: FileTextIcon,
@@ -88,10 +88,10 @@ export default function Home() {
               >
                 Pet owner sign-in
               </ButtonLink>
-              <a className={styles.secondaryAction} href="#workspaces">
-                Explore workspaces
+              <Link className={styles.secondaryAction} href={ROUTES.register}>
+                Create a pet owner account
                 <ChevronRightIcon size={16} />
-              </a>
+              </Link>
             </div>
           </div>
 
