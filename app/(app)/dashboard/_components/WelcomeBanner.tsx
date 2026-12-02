@@ -19,13 +19,26 @@ async function FirstName() {
 
 async function PetsLine() {
   const pets = await getPets();
-  if (pets.length === 0)
-    return <>Add your first pet to start managing visits.</>;
-  const names = formatList(
-    pets.slice(0, 3).map((pet) => pet.name),
-    APP_LOCALE,
+  const hasPets = pets.length > 0;
+  return (
+    <>
+      <p className={styles.supporting}>
+        {hasPets
+          ? `Manage visits and keep ${formatList(
+              pets.slice(0, 3).map((pet) => pet.name),
+              APP_LOCALE,
+            )} feeling their best.`
+          : "Add your first pet to start managing visits."}
+      </p>
+      <ButtonLink
+        href={hasPets ? ROUTES.newAppointment : ROUTES.newPet}
+        size="lg"
+        className={styles.cta}
+      >
+        {hasPets ? "Book appointment" : "Add your first pet"}
+      </ButtonLink>
+    </>
   );
-  return <>Manage visits and keep {names} feeling their best.</>;
 }
 
 /**
@@ -46,18 +59,11 @@ export function WelcomeBanner() {
           .
         </h1>
         <p className={styles.tagline}>{tagline}</p>
-        <p className={styles.supporting}>
-          <Suspense fallback={GENERIC_PETS_LINE}>
-            <PetsLine />
-          </Suspense>
-        </p>
-        <ButtonLink
-          href={ROUTES.newAppointment}
-          size="lg"
-          className={styles.cta}
+        <Suspense
+          fallback={<p className={styles.supporting}>{GENERIC_PETS_LINE}</p>}
         >
-          Book appointment
-        </ButtonLink>
+          <PetsLine />
+        </Suspense>
       </div>
       <div className={styles.media}>
         <Image

@@ -72,7 +72,7 @@ export function ContactSection(props: ContactProps) {
         as="h2"
         className={styles.eyebrow}
       >
-        Personal Contact Information
+        Contact details
       </Heading>
       <ContactFields
         {...props}
@@ -113,7 +113,7 @@ export function NotificationSection({
         as="h2"
         className={styles.eyebrow}
       >
-        Visit Reminders &amp; Direct Alerts
+        Messages from my clinic
       </Heading>
       <div className={styles.alertList}>
         {ALERTS.map(({ field, label, description }) => (
@@ -157,7 +157,7 @@ export function ClinicSection(props: ContactProps) {
   return (
     <section className={styles.section} aria-labelledby="settings-clinic">
       <Heading id="settings-clinic" level={3} as="h2">
-        Clinic &amp; Veterinary Facility
+        Clinic and emergency preferences
       </Heading>
       <Text tone="muted">
         Set your preferred clinic and an alternate number where the clinic can

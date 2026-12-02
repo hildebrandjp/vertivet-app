@@ -59,7 +59,7 @@ export function DetailsStep({
               size="sm"
               startIcon={<PlusIcon />}
             >
-              Add New Pet
+              Add a pet
             </ButtonLink>
           }
         />

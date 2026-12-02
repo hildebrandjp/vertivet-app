@@ -7,7 +7,7 @@ import { SettingsWorkspace } from "./_components/SettingsWorkspace";
 import styles from "./settings.module.css";
 
 export const metadata: Metadata = {
-  title: "Clinic & Account Settings · VertiVet",
+  title: "My account & preferences · VertiVet",
 };
 
 async function SettingsLoader() {
@@ -20,7 +20,7 @@ export default function SettingsPage() {
     <div className={styles.page}>
       <SectionHeader
         as="h1"
-        title="Clinic & Account Settings"
+        title="My account & preferences"
         description="Configure personal details, emergency preferences, and clinic communication."
       />
       <Suspense
