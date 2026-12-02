@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LoginForm } from "@/app/(auth)/_components/LoginForm";
+import { PortalLogin } from "@/app/(auth)/_components/PortalLogin";
 import { ROUTES } from "@/app/shared/config/routes";
-import { isDemoMode } from "@/app/shared/server/env";
 import {
   CalendarIcon,
   FileTextIcon,
@@ -30,7 +29,7 @@ export default function ClinicalLogin() {
           <Text tone="muted">
             Sign in to your veterinary practice workspace.
           </Text>
-          <LoginForm action={loginClinician} clinical demo={isDemoMode()} />
+          <PortalLogin action={loginClinician} audience="clinic" />
           <TextLink href={ROUTES.login}>Pet owner sign-in</TextLink>
           <TextLink href={ROUTES.requestAccount}>
             Request a clinic account

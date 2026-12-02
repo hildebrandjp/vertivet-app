@@ -1,10 +1,6 @@
 "use client";
 
 import { useId, useState } from "react";
-import {
-  DEMO_ACCOUNTS,
-  DEMO_PASSWORD,
-} from "@/app/shared/config/demo-accounts";
 import { ROUTES } from "@/app/shared/config/routes";
 import { useActionForm } from "@/app/shared/hooks/useActionForm";
 import { Button } from "@/app/shared/ui/Button";
@@ -31,16 +27,16 @@ import { AuthCard, AuthForm } from "./AuthCard";
 export function LoginForm({
   action,
   clinical = false,
-  demo = false,
+  demo,
 }: {
   action: (state: LoginState, data: FormData) => Promise<LoginState>;
   clinical?: boolean;
-  demo?: boolean;
+  demo?: {
+    password: string;
+    accounts: readonly { email: string; label: string }[];
+  };
 }) {
-  const accounts = DEMO_ACCOUNTS.filter((account) =>
-    clinical ? account.role !== "owner" : account.role === "owner",
-  );
-  const [demoEmail, setDemoEmail] = useState(accounts[0].email as string);
+  const [demoEmail, setDemoEmail] = useState(demo?.accounts[0]?.email);
   const demoAccountId = useId();
   const form = useActionForm({
     action,
@@ -77,9 +73,9 @@ export function LoginForm({
               value={demoEmail}
               onChange={(event) => setDemoEmail(event.target.value)}
             >
-              {accounts.map((account) => (
-                <option key={account.id} value={account.email}>
-                  {account.label} — {account.firstName} {account.lastName}
+              {demo.accounts.map((account) => (
+                <option key={account.email} value={account.email}>
+                  {account.label}
                 </option>
               ))}
             </select>
@@ -114,7 +110,7 @@ export function LoginForm({
         >
           <PasswordInput
             key={demo ? demoEmail : "password"}
-            defaultValue={demo ? DEMO_PASSWORD : undefined}
+            defaultValue={demo?.password}
             name="password"
             autoComplete="current-password"
             onChange={() => clearFieldError("password")}

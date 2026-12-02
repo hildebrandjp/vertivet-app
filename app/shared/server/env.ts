@@ -5,11 +5,9 @@ export function getApiBaseUrl(): string | undefined {
   return process.env.API_BASE_URL;
 }
 
-/**
- * Demo mode: local development with no API configured. The app then serves
- * fixture data and provides one-click demo accounts for offline use.
- * It can never be on in production builds.
- */
+/** Explicit runtime setting, with the existing offline development default. */
 export function isDemoMode(): boolean {
+  const setting = process.env.USE_DEMO_ACCOUNT;
+  if (setting !== undefined) return setting.trim().toLowerCase() === "true";
   return process.env.NODE_ENV !== "production" && !process.env.API_BASE_URL;
 }

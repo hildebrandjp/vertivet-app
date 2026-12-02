@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { ROUTES } from "@/app/shared/config/routes";
-import { isDemoMode } from "@/app/shared/server/env";
 import { TextLink } from "@/app/shared/ui/TextLink";
 import { AuthScreen } from "../_components/AuthScreen";
-import { LoginForm } from "../_components/LoginForm";
+import { PortalLogin } from "../_components/PortalLogin";
 import { login } from "./actions";
 
 export const metadata: Metadata = {
@@ -11,7 +10,6 @@ export const metadata: Metadata = {
   description: "Sign in to your VertiVet pet management dashboard.",
 };
 
-/** Static page (prerendered at build). Only <LoginForm> hydrates. */
 export default function LoginPage() {
   return (
     <AuthScreen
@@ -27,7 +25,7 @@ export default function LoginPage() {
         label: "Request a Clinic Account",
       }}
     >
-      <LoginForm action={login} demo={isDemoMode()} />
+      <PortalLogin action={login} audience="owner" />
       <TextLink href={ROUTES.clinicalLogin}>Clinic staff sign-in</TextLink>
     </AuthScreen>
   );

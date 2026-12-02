@@ -1,3 +1,5 @@
+import "server-only";
+
 export const DEMO_PASSWORD = "VertivetDemo2026!";
 
 export const DEMO_ACCOUNTS = [
@@ -43,4 +45,10 @@ export const OWNER_DEMO_ACCOUNT = DEMO_ACCOUNTS[0];
 
 export function findDemoAccount(token: string) {
   return DEMO_ACCOUNTS.find((account) => account.token === token);
+}
+
+export function getDemoAccounts(audience: "owner" | "clinic") {
+  return DEMO_ACCOUNTS.filter((account) =>
+    audience === "owner" ? account.role === "owner" : account.role !== "owner",
+  );
 }
