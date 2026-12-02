@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { findDemoAccount } from "../config/demo-accounts";
 import { ROUTES } from "../config/routes";
+import type { Portal } from "../config/session";
 import { apiRequest } from "./api-client";
 import { isDemoMode } from "./env";
 import { getSessionToken } from "./session";
 
-export type Portal = "owner" | "clinic";
+export type { Portal } from "../config/session";
 
 interface OwnerIdentity {
   id: string;
@@ -99,9 +100,11 @@ export async function verifyPortalToken(
   return null;
 }
 
-export const getPortalSession = cache(async () => {
-  const token = await getSessionToken();
-  return token ? verifyPortalToken(token) : null;
+export const getPortalSession = cache(async (portal: Portal) => {
+  const token = await getSessionToken(portal);
+  if (!token) return null;
+  const session = await verifyPortalToken(token);
+  return session?.portal === portal ? session : null;
 });
 
 export async function redirectIfSessionEnded(portal: Portal, token: string) {

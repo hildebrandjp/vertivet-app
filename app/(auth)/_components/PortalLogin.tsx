@@ -24,7 +24,7 @@ async function PortalLoginForm({ action, audience }: PortalLoginProps) {
   await connection();
   let session: Awaited<ReturnType<typeof getPortalSession>>;
   try {
-    session = await getPortalSession();
+    session = await getPortalSession(audience);
   } catch {
     return (
       <AuthCard title="Sign-in temporarily unavailable">

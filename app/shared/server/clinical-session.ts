@@ -8,7 +8,7 @@ export type { Clinician } from "./portal-session";
 
 /** Every clinical read and write must verify the session with the backend. */
 export const requireClinician = cache(async () => {
-  const session = await getPortalSession();
+  const session = await getPortalSession("clinic");
   if (session?.portal !== "clinic") redirect(ROUTES.clinicalLogin);
   return session;
 });
