@@ -133,13 +133,35 @@ test("SQLite and GraphQL isolate clinic data and revoke sessions", async () => {
       data: { workspace: null },
     });
 
+    const signInAgain = {
+      query:
+        'mutation($password:String!) { signIn(clinic:"alpha",email:"staff@example.test",password:$password) }',
+      variables: { password },
+    };
+    const activeLogin = await runPracticeGraphQL(service, signInAgain, alpha);
+    assert.match(
+      activeLogin.result.errors?.[0]?.message ?? "",
+      /sign out before signing in again/i,
+    );
+    assert.equal(activeLogin.nextToken, undefined);
+    assert(await service.member(alpha));
+
+    await db("sessions").where({ clinic_id: "a" }).update({
+      expires_at: "2000-01-01T00:00:00.000Z",
+    });
+    assert.equal(await service.member(alpha), undefined);
+    const afterExpiry = await runPracticeGraphQL(service, signInAgain, alpha);
+    assert.equal(afterExpiry.result.errors, undefined);
+    assert(afterExpiry.nextToken);
+    assert(await service.member(afterExpiry.nextToken));
+
     const replacement = await service.signIn(
       "alpha",
       "staff@example.test",
       password,
-      alpha,
+      afterExpiry.nextToken,
     );
-    assert.equal(await service.member(alpha), undefined);
+    assert.equal(await service.member(afterExpiry.nextToken), undefined);
     assert(await service.member(replacement));
     const logout = await runPracticeGraphQL(
       service,

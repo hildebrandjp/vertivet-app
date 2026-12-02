@@ -1,9 +1,8 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { redirect } from "next/navigation";
-import { ROUTES } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
+import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
 import { applyDemoChange, getDemoOverview } from "./demo";
 import type { ClinicalChange, PracticeOverview } from "./model";
 
@@ -19,8 +18,8 @@ export async function getPractice() {
   const result = await apiRequest<PracticeOverview>("/clinical/overview", {
     token: session.token,
   });
-  if (!result.ok && (result.status === 401 || result.status === 403))
-    redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", session.token);
   if (!result.ok || !result.data)
     throw new Error("Could not load the clinical overview.");
   return {
@@ -40,6 +39,7 @@ export async function updatePractice(change: ClinicalChange): Promise<boolean> {
     method: "POST",
     body: change,
   });
-  if (!result.ok && result.status === 401) redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", session.token);
   return result.ok;
 }

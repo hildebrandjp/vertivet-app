@@ -1,8 +1,7 @@
 import "server-only";
-import { redirect } from "next/navigation";
-import { ROUTES } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
+import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
 import { readDemoSettings, storeDemoSettings } from "./demo-settings";
 import type { PracticeSettings, SettingsPatch } from "./settings";
 
@@ -10,7 +9,8 @@ async function readLiveSettings(token: string): Promise<PracticeSettings> {
   const result = await apiRequest<PracticeSettings>("/clinical/settings", {
     token,
   });
-  if (!result.ok && result.status === 401) redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", token);
   if (!result.ok || !result.data)
     throw new Error("Could not load clinical settings.");
   return result.data;
@@ -43,6 +43,7 @@ export async function updateClinicalSettings(
     method: "PATCH",
     body: patch,
   });
-  if (!result.ok && result.status === 401) redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", session.token);
   return result.ok ? (result.data ?? readLiveSettings(session.token)) : null;
 }

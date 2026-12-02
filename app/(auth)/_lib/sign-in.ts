@@ -1,18 +1,22 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { RedirectType, redirect } from "next/navigation";
 import {
   DEMO_PASSWORD,
   getDemoAccounts,
 } from "@/app/shared/config/demo-accounts";
-import { ROUTES } from "@/app/shared/config/routes";
 import {
   fieldErrorState,
   messageErrorState,
   readFields,
 } from "@/app/shared/forms/form-state";
 import { normalizeEmail } from "@/app/shared/forms/normalize";
-import { lookupClinician } from "@/app/shared/server/clinical-session";
 import { isDemoMode } from "@/app/shared/server/env";
+import {
+  getPortalSession,
+  type Portal,
+  portalHome,
+  verifyPortalToken,
+} from "@/app/shared/server/portal-session";
 import { createSession } from "@/app/shared/server/session";
 import { AUTH_ERROR_MESSAGES } from "./auth-errors";
 import { authenticate } from "./auth-service";
@@ -25,10 +29,18 @@ import {
 
 export async function signIn(
   data: FormData,
-  audience: "owner" | "clinic",
+  audience: Portal,
 ): Promise<LoginState> {
   const input = readFields(data, LOGIN_FIELDS);
   const values = { email: input.email.trim(), remember: input.remember };
+  let existing: Awaited<ReturnType<typeof getPortalSession>>;
+  try {
+    existing = await getPortalSession();
+  } catch {
+    return messageErrorState(AUTH_ERROR_MESSAGES.unavailable, values);
+  }
+  if (existing) redirect(portalHome(existing.portal), RedirectType.replace);
+
   const result = validateLogin(input);
   if (!result.success) return fieldErrorState(result.fieldErrors, values);
 
@@ -41,9 +53,7 @@ export async function signIn(
     await createSession(account.token, {
       remember: isRemembered(result.data.remember),
     });
-    redirect(
-      audience === "clinic" ? ROUTES.clinicalDashboard : ROUTES.dashboard,
-    );
+    redirect(portalHome(audience), RedirectType.replace);
   }
 
   const auth = await authenticate({
@@ -53,25 +63,17 @@ export async function signIn(
   if (!auth.ok)
     return messageErrorState(AUTH_ERROR_MESSAGES[auth.code], values);
 
-  if (audience === "clinic") {
-    try {
-      if (!(await lookupClinician(auth.token))) {
-        return messageErrorState(
-          {
-            title: "Clinical access required",
-            message:
-              "Use an account with clinical portal access or contact your clinic administrator.",
-          },
-          values,
-        );
-      }
-    } catch {
-      return messageErrorState(AUTH_ERROR_MESSAGES.unavailable, values);
+  try {
+    const session = await verifyPortalToken(auth.token);
+    if (session?.portal !== audience) {
+      return messageErrorState(AUTH_ERROR_MESSAGES.invalid_credentials, values);
     }
+  } catch {
+    return messageErrorState(AUTH_ERROR_MESSAGES.unavailable, values);
   }
 
   await createSession(auth.token, {
     remember: isRemembered(result.data.remember),
   });
-  redirect(audience === "clinic" ? ROUTES.clinicalDashboard : ROUTES.dashboard);
+  redirect(portalHome(audience), RedirectType.replace);
 }

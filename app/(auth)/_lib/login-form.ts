@@ -18,8 +18,9 @@ export const validateLogin = createValidator<LoginField>({
   email: [
     rules.required("Enter your clinic email address."),
     rules.email("Enter a valid email address."),
+    rules.maxLength(254),
   ],
-  password: [rules.required("Enter your password.")],
+  password: [rules.required("Enter your password."), rules.maxLength(1024)],
   remember: [],
 });
 

@@ -131,6 +131,9 @@ export async function runPracticeGraphQL(
         : null;
     },
     signIn: async ({ clinic, email, password }: SignInInput) => {
+      if (await member()) {
+        throw new PracticeError("Sign out before signing in again.");
+      }
       nextToken = await service.signIn(clinic, email, password, token);
       return true;
     },

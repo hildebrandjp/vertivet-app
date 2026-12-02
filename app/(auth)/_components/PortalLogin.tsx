@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import {
@@ -5,16 +6,33 @@ import {
   getDemoAccounts,
 } from "@/app/shared/config/demo-accounts";
 import { isDemoMode } from "@/app/shared/server/env";
+import {
+  getPortalSession,
+  type Portal,
+  portalHome,
+} from "@/app/shared/server/portal-session";
 import type { LoginState } from "../_lib/login-form";
+import { AuthCard } from "./AuthCard";
 import { LoginForm } from "./LoginForm";
 
 interface PortalLoginProps {
   action: (state: LoginState, data: FormData) => Promise<LoginState>;
-  audience: "owner" | "clinic";
+  audience: Portal;
 }
 
 async function PortalLoginForm({ action, audience }: PortalLoginProps) {
   await connection();
+  let session: Awaited<ReturnType<typeof getPortalSession>>;
+  try {
+    session = await getPortalSession();
+  } catch {
+    return (
+      <AuthCard title="Sign-in temporarily unavailable">
+        Refresh the page to check your session again.
+      </AuthCard>
+    );
+  }
+  if (session) redirect(portalHome(session.portal));
   const demo = isDemoMode()
     ? {
         password: DEMO_PASSWORD,

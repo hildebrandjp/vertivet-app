@@ -1,8 +1,7 @@
 import "server-only";
-import { redirect } from "next/navigation";
-import { ROUTES } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
+import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
 import { getDemoSchedule } from "./demo";
 import {
   type ClinicSchedule,
@@ -24,8 +23,8 @@ export async function getSchedule(
     `/clinical/schedule?${params}`,
     { token: session.token },
   );
-  if (!result.ok && (result.status === 401 || result.status === 403))
-    redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", session.token);
   if (!result.ok || !result.data)
     throw new Error("Could not load the clinic schedule.");
   return result.data;

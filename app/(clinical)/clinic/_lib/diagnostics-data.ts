@@ -1,8 +1,7 @@
 import "server-only";
-import { redirect } from "next/navigation";
-import { ROUTES } from "@/app/shared/config/routes";
 import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
+import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
 import { changeDemoOrder, getDemoOrders } from "./demo-diagnostics";
 import {
   ORDER_PAGE_SIZE,
@@ -24,8 +23,8 @@ export async function getOrders(query: OrderQuery): Promise<OrdersPage> {
     `/clinical/diagnostics?${params}`,
     { token: session.token },
   );
-  if (!result.ok && (result.status === 401 || result.status === 403))
-    redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", session.token);
   if (!result.ok || !result.data)
     throw new Error("Could not load prescriptions and diagnostics.");
   return result.data;
@@ -41,6 +40,7 @@ export async function updateOrder(command: OrderCommand): Promise<boolean> {
     method: "POST",
     body: command,
   });
-  if (!result.ok && result.status === 401) redirect(ROUTES.clinicalLogin);
+  if (!result.ok && result.status === 401)
+    await redirectIfSessionEnded("clinic", session.token);
   return result.ok;
 }
