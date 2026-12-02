@@ -1,6 +1,13 @@
 "use client";
 
-import { type FormEvent, useActionState, useCallback, useState } from "react";
+import {
+  type FormEvent,
+  useActionState,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { FormMessage, FormState } from "../forms/form-state";
 import { readFields } from "../forms/form-state";
 import type { FieldErrors, ValidationResult } from "../forms/validation";
@@ -64,8 +71,16 @@ export function useActionForm<
     setSucceeded(state.status === "success");
   }
 
+  const submittedForm = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const firstInvalid = fields.find((field) => state.fieldErrors?.[field]);
+    if (firstInvalid && submittedForm.current)
+      focusField(submittedForm.current, firstInvalid);
+  }, [fields, state]);
+
   const onSubmit = useCallback(
     (event: FormEvent<HTMLFormElement>) => {
+      submittedForm.current = event.currentTarget;
       const input = readFields(new FormData(event.currentTarget), fields);
       const result = validate(input);
       if (result.success) {

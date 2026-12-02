@@ -12,7 +12,7 @@ export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, FormMessage> = {
   invalid_credentials: {
     title: "Invalid login attempt",
     message:
-      "The clinic email or password entered does not match our records. Please verify your details or use clinic password reset.",
+      "Check your email address and password, or use Forgot password to reset your password.",
   },
   request_rejected: {
     title: "Request not submitted",

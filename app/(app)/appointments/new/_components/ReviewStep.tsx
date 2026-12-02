@@ -78,6 +78,10 @@ export function ReviewStep({
     (firstFieldError
       ? { title: "Some details are missing", message: firstFieldError }
       : null);
+  const code = form.formError ? form.state.errorCode : undefined;
+  const reviewSelection = code === "invalid_selection";
+  const reviewTime = code === "past_date" || code === "slot_taken";
+  const retry = code === "unavailable";
   const dismissProblem = () => {
     form.dismissFormError();
     for (const field of BOOKING_FIELDS) form.clearFieldError(field);
@@ -91,7 +95,29 @@ export function ReviewStep({
       aria-busy={form.pending}
     >
       {problem ? (
-        <BookingSubmissionError problem={problem} onDismiss={dismissProblem} />
+        <BookingSubmissionError
+          problem={problem}
+          pending={form.pending}
+          retry={retry}
+          actionLabel={
+            reviewSelection
+              ? "Review pet and service"
+              : reviewTime
+                ? "Choose another date or time"
+                : retry
+                  ? "Try again"
+                  : "Dismiss"
+          }
+          onAction={
+            reviewSelection
+              ? () => onEdit(0)
+              : reviewTime
+                ? () => onEdit(1)
+                : retry
+                  ? undefined
+                  : dismissProblem
+          }
+        />
       ) : null}
       <fieldset disabled={form.pending} className={styles.layout}>
         <legend className="sr-only">Review your booking</legend>
@@ -105,6 +131,7 @@ export function ReviewStep({
         >
           <Field
             label="Notes for the clinic (optional)"
+            error={form.fieldErrors.notes}
             hint={`Symptoms, behaviour or anything the team should know. Up to ${NOTES_MAX_LENGTH} characters.`}
           >
             <TextArea

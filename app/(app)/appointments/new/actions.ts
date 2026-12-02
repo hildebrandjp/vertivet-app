@@ -35,7 +35,10 @@ export async function bookAppointment(
 
   const { data } = result;
   if (data.date < todayInTimeZone(APP_TIME_ZONE)) {
-    return messageErrorState(BOOKING_ERRORS.past_date, input);
+    return {
+      ...messageErrorState(BOOKING_ERRORS.past_date, input),
+      errorCode: "past_date",
+    };
   }
 
   try {
@@ -47,14 +50,20 @@ export async function bookAppointment(
       pets.some((pet) => pet.id === data.petId) &&
       services.some((service) => service.id === data.serviceId);
     if (!known)
-      return messageErrorState(BOOKING_ERRORS.invalid_selection, input);
+      return {
+        ...messageErrorState(BOOKING_ERRORS.invalid_selection, input),
+        errorCode: "invalid_selection",
+      };
 
     const created = await createAppointment({
       ...data,
       notes: data.notes.trim(),
     });
     if (!created.ok)
-      return messageErrorState(BOOKING_ERRORS[created.reason], input);
+      return {
+        ...messageErrorState(BOOKING_ERRORS[created.reason], input),
+        errorCode: created.reason,
+      };
 
     return {
       ...successState(input),
@@ -69,6 +78,9 @@ export async function bookAppointment(
   } catch (error) {
     unstable_rethrow(error);
     console.error("[booking] Failed to submit appointment.", error);
-    return messageErrorState(BOOKING_ERRORS.unavailable, input);
+    return {
+      ...messageErrorState(BOOKING_ERRORS.unavailable, input),
+      errorCode: "unavailable",
+    };
   }
 }

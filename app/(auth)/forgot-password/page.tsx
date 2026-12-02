@@ -13,7 +13,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthScreen
       title="Forgot Password?"
-      description="Enter your clinic email and we'll send you a link to get back into your dashboard."
+      description="Enter your email and we'll send you a link to get back into your dashboard."
       altAction={{
         prompt: "Remembered your password?",
         href: ROUTES.login,

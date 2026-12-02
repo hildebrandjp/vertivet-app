@@ -63,7 +63,7 @@ export function LoginForm({
           ? "Demo account is ready. Choose an account and press login."
           : clinical
             ? "Use the email assigned by your clinic."
-            : "Please provide your verified professional ID"
+            : "Enter your pet owner email and password."
       }
       error={form.formError}
       onDismissError={form.dismissFormError}
@@ -100,7 +100,7 @@ export function LoginForm({
             type="email"
             inputMode="email"
             autoComplete="username"
-            placeholder="name@clinic.com"
+            placeholder={clinical ? "name@clinic.com" : "name@example.com"}
             defaultValue={demo ? demoEmail : values?.email}
             onChange={() => clearFieldError("email")}
           />

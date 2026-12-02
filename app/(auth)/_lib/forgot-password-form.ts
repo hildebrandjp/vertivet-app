@@ -10,7 +10,7 @@ export const FORGOT_PASSWORD_INITIAL_STATE: ForgotPasswordState = idleState();
 
 export const validateForgotPassword = createValidator<ForgotPasswordField>({
   email: [
-    rules.required("Enter your clinic email address."),
+    rules.required("Enter your email address."),
     rules.email("Enter a valid email address."),
   ],
 });

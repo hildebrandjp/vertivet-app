@@ -64,7 +64,7 @@ export function ForgotPasswordForm() {
         <Field
           label="Email address"
           labelVariant="caps"
-          hint="Use the clinic email linked to your VertiVet account."
+          hint="Use the email linked to your VertiVet account."
           error={form.fieldErrors.email}
         >
           <TextInput
@@ -72,7 +72,7 @@ export function ForgotPasswordForm() {
             type="email"
             inputMode="email"
             autoComplete="username"
-            placeholder="name@clinic.com"
+            placeholder="name@example.com"
             defaultValue={email}
             onChange={() => form.clearFieldError("email")}
           />

@@ -41,6 +41,6 @@ export function validateRegistration(input: RegisterInput) {
     return result;
   return {
     success: false as const,
-    fieldErrors: { confirmPassword: "Passwords don’t match." },
+    fieldErrors: { confirmPassword: "Enter the same password in both fields." },
   };
 }
