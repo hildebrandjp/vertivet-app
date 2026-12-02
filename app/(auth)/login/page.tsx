@@ -21,12 +21,13 @@ export default function LoginPage() {
             New to <strong>VertiVet</strong>?
           </>
         ),
-        href: ROUTES.requestAccount,
-        label: "Request a Clinic Account",
+        href: ROUTES.register,
+        label: "Create a Pet Owner Account",
       }}
     >
       <PortalLogin action={login} audience="owner" />
       <TextLink href={ROUTES.clinicalLogin}>Clinic staff sign-in</TextLink>
+      <TextLink href={ROUTES.requestAccount}>Request a clinic account</TextLink>
     </AuthScreen>
   );
 }

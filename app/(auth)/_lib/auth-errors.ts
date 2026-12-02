@@ -3,6 +3,7 @@ import type { FormMessage } from "@/app/shared/forms/form-state";
 export type AuthErrorCode =
   | "invalid_credentials"
   | "request_rejected"
+  | "registration_rejected"
   | "rate_limited"
   | "unavailable";
 
@@ -17,6 +18,11 @@ export const AUTH_ERROR_MESSAGES: Record<AuthErrorCode, FormMessage> = {
     title: "Request not submitted",
     message:
       "We couldn't accept this request. An account may already exist for this clinic email. Try signing in or resetting your password.",
+  },
+  registration_rejected: {
+    title: "Account could not be created",
+    message:
+      "Check your details and try again. If you already have an account, sign in or reset your password.",
   },
   rate_limited: {
     title: "Too many attempts",
