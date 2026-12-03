@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { formatFullDay } from "@/app/(app)/_lib/format";
+import { ROUTES } from "@/app/shared/config/routes";
 import { Alert } from "@/app/shared/ui/Alert";
 import { SectionHeader } from "@/app/shared/ui/SectionHeader";
 import { Skeleton } from "@/app/shared/ui/Skeleton";
+import { TextLink } from "@/app/shared/ui/TextLink";
 import { ClientDirectory } from "./_components/ClientDirectory";
 import { ClinicalAction } from "./_components/ClinicalAction";
 import { ClinicalSettings } from "./_components/ClinicalSettings";
@@ -20,6 +22,7 @@ import { QueueSchedule } from "./_components/QueueSchedule";
 import { getPractice } from "./_lib/data";
 import { readOrderQuery } from "./_lib/diagnostics";
 import { getOrders } from "./_lib/diagnostics-data";
+import { CLINICAL_ROLES, hasClinicalPermission } from "./_lib/permissions";
 import { readRegistryQuery } from "./_lib/registry";
 import { getRegistry } from "./_lib/registry-data";
 import { readScheduleQuery } from "./_lib/schedule";
@@ -50,6 +53,9 @@ async function Practice({
     view === "diagnostics" ? getOrders(orderFilters) : null,
     view === "settings" ? getClinicalSettings() : null,
   ]);
+  const { role } = clinician;
+  const canProvideCare = hasClinicalPermission(role, "clinicalCare");
+  const canExport = hasClinicalPermission(role, "exportClients");
   const scheduleQuery = readScheduleQuery(params, overview.date);
   const schedule = view === "queue" ? await getSchedule(scheduleQuery) : null;
   const inExam = overview.queue.filter(({ status }) => status === "in_exam");
@@ -96,23 +102,56 @@ async function Practice({
       )}
       {view === "overview" && (
         <>
-          <SummaryCards counts={overview.counts} inExam={inExam.length} />
-          <div className={styles.grid}>
-            <QueuePanel overview={overview} />
-            <div className={styles.panel}>
-              {activePatients.length ? (
-                activePatients.map((patient) => (
-                  <VitalsPanel
-                    key={patient.id}
-                    patient={patient}
-                    room={overview.room}
-                  />
-                ))
-              ) : (
-                <VitalsPanel room={overview.room} />
-              )}
-              <AlertsPanel alerts={overview.alerts} />
-            </div>
+          <Alert variant="callout" tone="info" title={CLINICAL_ROLES[role]}>
+            {canProvideCare ? (
+              <>
+                Review patient charts and record exam notes. Use{" "}
+                <TextLink href={`${ROUTES.clinicalDashboard}?view=diagnostics`}>
+                  Rx &amp; Diagnostics
+                </TextLink>{" "}
+                to place orders, release results, and authorize refills.
+              </>
+            ) : canExport ? (
+              <>
+                Manage intake and the consultation queue. Use{" "}
+                <TextLink href={`${ROUTES.clinicalDashboard}?view=settings`}>
+                  Clinic Settings
+                </TextLink>{" "}
+                for practice-wide changes and Pet Owners for directory exports.
+              </>
+            ) : (
+              <>
+                Register patients and update owner contacts. Use{" "}
+                <TextLink href={`${ROUTES.clinicalDashboard}?view=queue`}>
+                  Queue Schedule
+                </TextLink>{" "}
+                to add walk-ins and call patients.
+              </>
+            )}
+          </Alert>
+          <SummaryCards
+            counts={overview.counts}
+            inExam={inExam.length}
+            canProvideCare={canProvideCare}
+          />
+          <div className={canProvideCare ? styles.grid : undefined}>
+            <QueuePanel overview={overview} canViewCharts={canProvideCare} />
+            {canProvideCare && (
+              <div className={styles.panel}>
+                {activePatients.length ? (
+                  activePatients.map((patient) => (
+                    <VitalsPanel
+                      key={patient.id}
+                      patient={patient}
+                      room={overview.room}
+                    />
+                  ))
+                ) : (
+                  <VitalsPanel room={overview.room} />
+                )}
+                <AlertsPanel alerts={overview.alerts} />
+              </div>
+            )}
           </div>
         </>
       )}
@@ -122,6 +161,7 @@ async function Practice({
           query={scheduleQuery}
           today={overview.date}
           demo={demo}
+          canViewCharts={canProvideCare}
         />
       )}
       {registry &&
@@ -130,16 +170,35 @@ async function Practice({
             filters={filters}
             registry={registry}
             practiceCounts={overview.counts}
+            canExport={canExport}
           />
         ) : (
-          <PatientRegistry filters={filters} registry={registry} />
+          <PatientRegistry
+            filters={filters}
+            registry={registry}
+            canExport={canExport}
+            canViewCharts={canProvideCare}
+          />
         ))}
       {orders && (
         <Diagnostics
           data={orders}
           filters={orderFilters}
-          canManage={clinician.role === "veterinarian"}
+          canManage={canProvideCare}
         />
+      )}
+      {view === "diagnostics" && !canProvideCare && (
+        <Alert
+          variant="callout"
+          tone="info"
+          title="Veterinarian access required"
+        >
+          Only veterinarians can review charts and manage prescriptions and
+          diagnostics.{" "}
+          <TextLink href={ROUTES.clinicalDashboard}>
+            Back to clinical overview
+          </TextLink>
+        </Alert>
       )}
       {practiceSettings && (
         <ClinicalSettings

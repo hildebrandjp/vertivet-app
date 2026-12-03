@@ -32,11 +32,13 @@ export function QueueSchedule({
   query,
   today,
   demo,
+  canViewCharts,
 }: {
   schedule: ClinicSchedule;
   query: ScheduleQuery;
   today: string;
   demo: boolean;
+  canViewCharts: boolean;
 }) {
   const week = query.mode === "week";
   const dates = scheduleDates(query);
@@ -192,6 +194,7 @@ export function QueueSchedule({
             schedule={schedule}
             day={day}
             isToday={current}
+            canViewCharts={canViewCharts}
           />
         )}
       </Card>

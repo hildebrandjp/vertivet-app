@@ -3,6 +3,7 @@ import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
 import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
 import { readDemoSettings, storeDemoSettings } from "./demo-settings";
+import { hasClinicalPermission } from "./permissions";
 import type { PracticeSettings, SettingsPatch } from "./settings";
 
 async function readLiveSettings(token: string): Promise<PracticeSettings> {
@@ -22,7 +23,7 @@ export async function getClinicalSettings() {
     settings: session.demo
       ? await readDemoSettings()
       : await readLiveSettings(session.token),
-    canManage: session.demo || session.clinician.role === "clinic_admin",
+    canManage: hasClinicalPermission(session.clinician.role, "managePractice"),
   };
 }
 
@@ -31,9 +32,10 @@ export async function updateClinicalSettings(
 ): Promise<PracticeSettings | null> {
   const session = await requireClinician();
   if (
-    patch.operations &&
-    !session.demo &&
-    session.clinician.role !== "clinic_admin"
+    (patch.operations &&
+      !hasClinicalPermission(session.clinician.role, "managePractice")) ||
+    (patch.profile &&
+      !hasClinicalPermission(session.clinician.role, "editProfile"))
   )
     return null;
   if (session.demo) return storeDemoSettings(patch);

@@ -16,9 +16,13 @@ import { PatientsTable } from "./RegistryTables";
 export function PatientRegistry({
   filters,
   registry,
+  canExport,
+  canViewCharts,
 }: {
   filters: RegistryQuery;
   registry: RegistryPage;
+  canExport: boolean;
+  canViewCharts: boolean;
 }) {
   const { counts, total, page, entries, patients } = registry;
   const pageCount = Math.ceil(total / REGISTRY_PAGE_SIZE);
@@ -31,17 +35,23 @@ export function PatientRegistry({
       <SectionHeader
         as="h1"
         title="Patients & Pet Owners Registry"
-        description="Search patient records, review clinical histories, and manage owner contact and Pet ID details."
+        description={
+          canViewCharts
+            ? "Search patient records, review clinical histories, and update Pet IDs."
+            : "Find registered patients, check vaccination status, and update Pet IDs."
+        }
         actions={
           <div className={styles.actions}>
-            <ButtonLink
-              variant="secondary"
-              href={ROUTES.clinicalRegistryExport}
-              download
-              prefetch={false}
-            >
-              Export Client Directory (CSV)
-            </ButtonLink>
+            {canExport && (
+              <ButtonLink
+                variant="secondary"
+                href={ROUTES.clinicalRegistryExport}
+                download
+                prefetch={false}
+              >
+                Export Client Directory (CSV)
+              </ButtonLink>
+            )}
             <ClinicalAction
               kind="intake"
               label="+ Register New Patient"
@@ -52,7 +62,11 @@ export function PatientRegistry({
       />
       <RegistryFilters filters={filters} counts={counts} />
       <div className={styles.panel}>
-        <PatientsTable patients={patients} entries={entries} />
+        <PatientsTable
+          patients={patients}
+          entries={entries}
+          canViewCharts={canViewCharts}
+        />
         <footer className={styles.footer}>
           <span>
             {count > 0

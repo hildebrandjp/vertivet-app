@@ -22,7 +22,13 @@ const TONES = {
   called: "primary",
 } as const;
 
-export function QueuePanel({ overview }: { overview: PracticeOverview }) {
+export function QueuePanel({
+  overview,
+  canViewCharts,
+}: {
+  overview: PracticeOverview;
+  canViewCharts: boolean;
+}) {
   const [waitingOnly, setWaitingOnly] = useState(false);
   const { date, entries, patients, queue, room } = overview;
   const patientsById = new Map(
@@ -122,6 +128,7 @@ export function QueuePanel({ overview }: { overview: PracticeOverview }) {
                     size="sm"
                   />
                 ) : (
+                  canViewCharts &&
                   patient && (
                     <PatientChart
                       patient={patient}

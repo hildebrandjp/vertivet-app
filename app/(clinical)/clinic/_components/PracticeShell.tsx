@@ -25,6 +25,7 @@ import { TextInput } from "@/app/shared/ui/TextInput";
 import { Text } from "@/app/shared/ui/Typography";
 import { cx } from "@/app/shared/utils/cx";
 import type { PracticeOverview } from "../_lib/model";
+import { CLINICAL_ROLES, hasClinicalPermission } from "../_lib/permissions";
 import { logoutClinician } from "../actions";
 import styles from "../clinic.module.css";
 
@@ -46,12 +47,6 @@ const hrefFor = (view: PracticeView) =>
   view === "overview"
     ? ROUTES.clinicalDashboard
     : `${ROUTES.clinicalDashboard}?view=${view}`;
-
-const ROLES = {
-  veterinarian: "Veterinarian",
-  clinic_staff: "Clinic staff",
-  clinic_admin: "Clinic administrator",
-};
 
 function PracticeSidebar({
   clinician,
@@ -76,7 +71,10 @@ function PracticeSidebar({
       sectionLabel="Clinical Management"
       aria-label="Clinical navigation"
       activeHref={hrefFor(view)}
-      items={VIEWS.map(({ id, label, icon: Icon }) => ({
+      items={VIEWS.filter(
+        ({ id }) =>
+          id !== "diagnostics" || hasClinicalPermission(role, "clinicalCare"),
+      ).map(({ id, label, icon: Icon }) => ({
         href: hrefFor(id),
         label,
         icon: <Icon />,
@@ -109,7 +107,7 @@ function PracticeSidebar({
                 {name}
               </Text>
               <Text variant="small" tone="muted">
-                {ROLES[role]}
+                {CLINICAL_ROLES[role]}
               </Text>
             </div>
           </div>
@@ -188,17 +186,19 @@ export function PracticeShell({
               </InputGroup>
             </form>
           </search>
-          <NotificationsMenu
-            key={notificationScope}
-            scope={notificationScope}
-            notifications={overview.alerts
-              .slice(0, 10)
-              .map(({ id, title }) => ({
-                id,
-                title,
-                href: `${ROUTES.clinicalDashboard}#clinical-alert-${encodeURIComponent(id)}`,
-              }))}
-          />
+          {hasClinicalPermission(clinician.role, "clinicalCare") && (
+            <NotificationsMenu
+              key={notificationScope}
+              scope={notificationScope}
+              notifications={overview.alerts
+                .slice(0, 10)
+                .map(({ id, title }) => ({
+                  id,
+                  title,
+                  href: `${ROUTES.clinicalDashboard}#clinical-alert-${encodeURIComponent(id)}`,
+                }))}
+            />
+          )}
           <div className={styles.account}>
             <Avatar name={name} decorative />
             <Text variant="label" tone="heading">
