@@ -20,7 +20,6 @@
   width: 144px;
   height: 144px;
   margin-bottom: 12px;
-  font-size: 64px;
   background: color-mix(
     in srgb,
     var(--color-accent) 10%,
@@ -274,7 +273,6 @@
   .successIllustration {
     width: 112px;
     height: 112px;
-    font-size: 52px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

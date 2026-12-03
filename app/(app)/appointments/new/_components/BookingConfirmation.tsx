@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ROUTES } from "@/app/shared/config/routes";
@@ -38,7 +39,12 @@ export function BookingConfirmation({
     >
       <header className={styles.hero}>
         <div className={styles.successIllustration} aria-hidden="true">
-          👍🏽
+          <Image
+            src="/images/booking/appointment_confirm_icon.png"
+            alt=""
+            width={60}
+            height={60}
+          />
         </div>
         <h1 id="confirmation-title" ref={heading} tabIndex={-1}>
           {confirmed ? "Appointment Confirmed!" : "Appointment Requested!"}

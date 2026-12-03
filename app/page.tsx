@@ -50,7 +50,7 @@ export default function Home() {
       <header className={styles.header}>
         <div className={styles.headerInner}>
           <Link href={ROUTES.home} aria-label="VertiVet home">
-            <Logo showTagline={false} />
+            <Logo />
           </Link>
           <nav className={styles.nav} aria-label="Main navigation">
             <Link href={ROUTES.clinicalLogin}>Clinical portal</Link>
@@ -137,7 +137,7 @@ export default function Home() {
 
       <footer className={styles.footer}>
         <Link href={ROUTES.home} aria-label="VertiVet home">
-          <Logo size="sm" showTagline={false} />
+          <Logo size="sm" />
         </Link>
         <span>© VertiVet</span>
       </footer>

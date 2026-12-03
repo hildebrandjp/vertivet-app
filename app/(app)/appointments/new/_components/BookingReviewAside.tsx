@@ -46,15 +46,12 @@ export function BookingReviewActions({
 
 export function BookingCareCard() {
   return (
-    <Card padding="lg" className={styles.care}>
-      <Image
-        src="/images/auth/hero-pets.svg"
-        alt=""
-        width={480}
-        height={460}
-        className={styles.careImage}
-      />
-      <p>We treat your pets like our own family.</p>
-    </Card>
+    <Image
+      src="/images/booking/review_your_booking.png"
+      alt="We treat your pets like our own family."
+      width={282}
+      height={196}
+      className={styles.care}
+    />
   );
 }

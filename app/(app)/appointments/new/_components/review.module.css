@@ -150,18 +150,9 @@
   line-height: 1.7;
 }
 .care {
-  text-align: center;
-}
-.careImage {
   display: block;
   width: 100%;
-  height: 150px;
-  object-fit: contain;
-}
-.care p {
-  font-size: var(--font-size-xs);
-  font-style: italic;
-  color: var(--color-text-muted);
+  height: auto;
 }
 .feedback {
   padding-block: 32px;
