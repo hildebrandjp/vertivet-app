@@ -42,7 +42,7 @@ export type ServiceResult = { ok: true } | ServiceFailure;
 export type AuthenticateResult = { ok: true; token: string } | ServiceFailure;
 
 export async function authenticate(
-  credentials: Credentials,
+  credentials: Credentials & { portal?: "clinic" | "owner"; clinic?: string },
 ): Promise<AuthenticateResult> {
   const result = await apiRequest<{ token?: unknown }>("/auth/login", {
     method: "POST",

@@ -231,12 +231,16 @@ export function OrderReview({
   order: ClinicalOrder;
   canManage: boolean;
 }) {
-  const [view, setView] = useState<"details" | "release" | "refill" | null>(
-    null,
-  );
+  const outcomeId = useId();
+  const [view, setView] = useState<
+    "details" | "release" | "refill" | "result" | "activate" | null
+  >(null);
   const rx = order.kind === "prescription";
   const reviewable = canManage && canReleaseResult(order);
   const refillable = canManage && canAuthorizeRefill(order);
+  const recordable =
+    canManage && order.kind === "lab" && order.status === "ordered";
+  const activatable = canManage && rx && order.status === "draft";
   const showRefills = rx && order.status !== "draft";
   const label = reviewable
     ? "Sign & Release"
@@ -269,6 +273,12 @@ export function OrderReview({
               <Button onClick={() => setView("refill")}>
                 Authorize Refill
               </Button>
+            ) : recordable ? (
+              <Button onClick={() => setView("result")}>Record Result</Button>
+            ) : activatable ? (
+              <Button onClick={() => setView("activate")}>
+                Activate Prescription
+              </Button>
             ) : undefined
           }
         >
@@ -288,6 +298,57 @@ export function OrderReview({
           <Text variant="supporting">
             Confirm you have reviewed the report and are ready to release it.
           </Text>
+        </MutationDialog>
+      )}
+      {view === "result" && (
+        <MutationDialog
+          title="Record Lab Result"
+          description={order.title}
+          kind="record_result"
+          id={order.id}
+          submit="Save for Review"
+          close={() => setView(null)}
+        >
+          <Field label="Result" required>
+            <TextArea name="result" required maxLength={4000} rows={5} />
+          </Field>
+          <Field label="Outcome" id={outcomeId} required>
+            <select
+              id={outcomeId}
+              name="outcome"
+              required
+              defaultValue=""
+              className={controlStyles.control}
+            >
+              <option value="" disabled>
+                Select outcome
+              </option>
+              <option value="normal">Normal</option>
+              <option value="follow-up">Follow-up advised</option>
+            </select>
+          </Field>
+        </MutationDialog>
+      )}
+      {view === "activate" && (
+        <MutationDialog
+          title="Activate Prescription"
+          description={order.title}
+          kind="activate_prescription"
+          id={order.id}
+          submit="Activate Prescription"
+          close={() => setView(null)}
+        >
+          <OrderDetails order={order} refills={false} />
+          <Field label="Allowed refills" required>
+            <TextInput
+              name="refills"
+              type="number"
+              min={0}
+              max={12}
+              defaultValue={0}
+              required
+            />
+          </Field>
         </MutationDialog>
       )}
       {view === "refill" && (

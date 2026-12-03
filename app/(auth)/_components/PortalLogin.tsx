@@ -5,7 +5,7 @@ import {
   DEMO_PASSWORD,
   getDemoAccounts,
 } from "@/app/shared/config/demo-accounts";
-import { isDemoMode } from "@/app/shared/server/env";
+import { isDemoMode, isLocalPortalBackend } from "@/app/shared/server/env";
 import {
   getPortalSession,
   type Portal,
@@ -45,7 +45,12 @@ async function PortalLoginForm({ action, audience }: PortalLoginProps) {
       }
     : undefined;
   return (
-    <LoginForm action={action} clinical={audience === "clinic"} demo={demo} />
+    <LoginForm
+      action={action}
+      clinical={audience === "clinic"}
+      demo={demo}
+      localBackend={!demo && isLocalPortalBackend()}
+    />
   );
 }
 

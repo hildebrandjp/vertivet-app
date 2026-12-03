@@ -10,6 +10,7 @@ export function knexPracticeStore(db: Knex): PracticeStore {
       .join("users as u", "u.id", "m.user_id")
       .select(
         "m.clinic_id as clinicId",
+        "m.role",
         "c.name as clinic",
         "m.user_id as userId",
         "u.name",

@@ -2,8 +2,12 @@ import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type Database from "better-sqlite3";
 import knex, { type Knex } from "knex";
+import * as clinicalAudit from "./clinical-audit-migration";
+import * as clinicalRest from "./clinical-rest-migration";
 import * as listIndexes from "./list-indexes";
 import * as initialMigration from "./migration";
+import * as ownerAccounts from "./owner-accounts-migration";
+import * as portalWorkflows from "./portal-workflows-migration";
 
 export const IN_MEMORY_DATABASE = ":memory:";
 const DEFAULT_DATABASE_PATH = ".data/vertivet.sqlite3";
@@ -51,6 +55,10 @@ export function openDatabase(
 const migrations = {
   "001-practice": initialMigration,
   "002-list-indexes": listIndexes,
+  "003-clinical-rest": clinicalRest,
+  "004-clinical-audit": clinicalAudit,
+  "005-owner-accounts": ownerAccounts,
+  "006-portal-workflows": portalWorkflows,
 };
 
 const migrationSource: Knex.MigrationSource<keyof typeof migrations> = {

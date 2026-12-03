@@ -137,6 +137,9 @@ export async function saveClinicalChange(
       };
       break;
     }
+    case "check_in":
+    case "start_exam":
+    case "complete_exam":
     case "call":
       if (!id) return { status: "error", message: "Select a visit." };
       change = { kind, visitId: id };

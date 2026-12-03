@@ -67,6 +67,13 @@ export type OrderCommand =
       title: string;
       notes: string;
     }
+  | {
+      kind: "record_result";
+      orderId: string;
+      result: string;
+      outcome: "normal" | "follow-up";
+    }
+  | { kind: "activate_prescription"; orderId: string; refills: number }
   | { kind: "release_result" | "authorize_refill"; orderId: string };
 
 export function readOrderQuery(

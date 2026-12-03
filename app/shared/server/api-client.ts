@@ -1,5 +1,5 @@
 import "server-only";
-import { getApiBaseUrl } from "./env";
+import { getApiBaseUrl, isLocalPortalBackend } from "./env";
 
 /**
  * The single HTTP client for the VertiVet backend. Owns the base URL,
@@ -49,7 +49,14 @@ export async function apiRequest<T = unknown>(
   if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
-    const response = await fetch(new URL(path, baseUrl), {
+    const url = isLocalPortalBackend()
+      ? new URL(
+          path.replace(/^\//, ""),
+          baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`,
+        )
+      : new URL(path, baseUrl);
+    const response = await fetch(url, {
+      redirect: "error",
       method,
       headers,
       body: multipart || body === undefined ? body : JSON.stringify(body),

@@ -7,6 +7,9 @@ import {
   REMEMBER_ME_DAYS,
 } from "../config/session";
 
+import { apiRequest } from "./api-client";
+import { isDemoMode, isLocalPortalBackend } from "./env";
+
 const SECONDS_PER_DAY = 60 * 60 * 24;
 
 export async function getSessionToken(portal: Portal): Promise<string | null> {
@@ -34,6 +37,10 @@ export async function createSession(
 }
 
 export async function deleteSession(portal: Portal): Promise<void> {
+  if (isLocalPortalBackend() && !isDemoMode()) {
+    const token = await getSessionToken(portal);
+    if (token) await apiRequest("/auth/logout", { method: "POST", token });
+  }
   const jar = await cookies();
   const { name, path } = PORTAL_SESSION_COOKIES[portal];
   jar.set(name, "", { path, maxAge: 0 });

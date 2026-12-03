@@ -58,9 +58,11 @@ type Section = (typeof SECTIONS)[number]["id"];
 export function SettingsWorkspace({
   initial,
   demo,
+  fixedEmail = false,
 }: {
   initial: OwnerSettings;
   demo: boolean;
+  fixedEmail?: boolean;
 }) {
   const [section, setSection] = useState<Section>("profile");
   const [saved, setSaved] = useState(initial);
@@ -205,6 +207,7 @@ export function SettingsWorkspace({
                   onPhoto={choosePhoto}
                 />
                 <ContactSection
+                  fixedEmail={fixedEmail}
                   draft={draft}
                   errors={errors}
                   onChange={change}

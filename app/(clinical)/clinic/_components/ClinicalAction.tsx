@@ -24,6 +24,9 @@ const LABELS = {
   ...ENTRY_LABELS,
   intake: "New Patient Intake",
   call: "Call Patient",
+  check_in: "Check In",
+  start_exam: "Start Exam",
+  complete_exam: "Complete Exam",
   walk_in: "Add Walk-In",
   microchip: "Update Pet ID",
   client_intake: "New Client Intake",
@@ -111,8 +114,11 @@ function ActionDialog({
               Cancel
             </Button>
             <Button type="submit" form={formId} loading={pending}>
-              {kind === "call"
-                ? "Call Patient"
+              {kind === "call" ||
+              kind === "check_in" ||
+              kind === "start_exam" ||
+              kind === "complete_exam"
+                ? LABELS[kind]
                 : kind === "prescription" || kind === "lab"
                   ? "Save Draft"
                   : "Save"}
@@ -211,6 +217,10 @@ function ActionDialog({
             ))
           ) : kind === "walk_in" ? null : kind === "call" ? (
             <p>Mark this patient as called in from the waiting queue.</p>
+          ) : kind === "check_in" ||
+            kind === "start_exam" ||
+            kind === "complete_exam" ? (
+            <p>Confirm the change to this visit’s status.</p>
           ) : (
             <Field label={LABELS[kind]} required>
               <TextArea

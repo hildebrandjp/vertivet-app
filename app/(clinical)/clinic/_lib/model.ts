@@ -94,7 +94,10 @@ export type ClinicalChange =
       ownerPhone?: string;
     }
   | { kind: "microchip"; patientId: string; chip: string }
-  | { kind: "call"; visitId: string }
+  | {
+      kind: "call" | "check_in" | "start_exam" | "complete_exam";
+      visitId: string;
+    }
   | {
       kind: "walk_in";
       reason: string;

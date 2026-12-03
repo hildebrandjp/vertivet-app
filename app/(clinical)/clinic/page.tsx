@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { formatFullDay } from "@/app/(app)/_lib/format";
 import { ROUTES } from "@/app/shared/config/routes";
+import { isLocalPortalBackend } from "@/app/shared/server/env";
 import { Alert } from "@/app/shared/ui/Alert";
 import { SectionHeader } from "@/app/shared/ui/SectionHeader";
 import { Skeleton } from "@/app/shared/ui/Skeleton";
@@ -135,7 +136,11 @@ async function Practice({
             canProvideCare={canProvideCare}
           />
           <div className={canProvideCare ? styles.grid : undefined}>
-            <QueuePanel overview={overview} canViewCharts={canProvideCare} />
+            <QueuePanel
+              overview={overview}
+              canViewCharts={canProvideCare}
+              localWorkflow={!demo && isLocalPortalBackend()}
+            />
             {canProvideCare && (
               <div className={styles.panel}>
                 {activePatients.length ? (

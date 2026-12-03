@@ -1,7 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { formatSlotTime } from "@/app/(app)/_lib/format";
 import { Badge } from "@/app/shared/ui/Badge";
+import { Button } from "@/app/shared/ui/Button";
 import { Card } from "@/app/shared/ui/Card";
 import controlStyles from "@/app/shared/ui/Control.module.css";
 import { Field } from "@/app/shared/ui/Field";
@@ -172,6 +174,9 @@ export function TimingPanel({
 }
 
 export function RosterPanel({ settings, value, change, disabled }: Props) {
+  const addShiftId = useId();
+  const assigned = new Set(value.roster.map(({ staffId }) => staffId));
+  const unassigned = settings.staff.filter(({ id }) => !assigned.has(id));
   return (
     <>
       <TimingPanel value={value} change={change} disabled={disabled} edit />
@@ -179,6 +184,34 @@ export function RosterPanel({ settings, value, change, disabled }: Props) {
         <Heading level={4} as="h2" className={styles.eyebrow}>
           Staff Roster
         </Heading>
+        {!disabled && unassigned.length > 0 && (
+          <Field label="Add staff shift" id={addShiftId}>
+            <select
+              id={addShiftId}
+              className={controlStyles.control}
+              value=""
+              onChange={(event) => {
+                const staffId = event.target.value;
+                if (staffId)
+                  change("roster", [
+                    ...value.roster,
+                    {
+                      staffId,
+                      startsAt: value.opensAt,
+                      endsAt: value.closesAt,
+                    },
+                  ]);
+              }}
+            >
+              <option value="">Select staff member</option>
+              {unassigned.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
         {value.roster.length ? (
           value.roster.map((shift) => {
             const name =
@@ -219,6 +252,22 @@ export function RosterPanel({ settings, value, change, disabled }: Props) {
                     </Field>
                   ))}
                 </div>
+                {!disabled && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      change(
+                        "roster",
+                        value.roster.filter(
+                          ({ staffId }) => staffId !== shift.staffId,
+                        ),
+                      )
+                    }
+                  >
+                    Remove Shift
+                  </Button>
+                )}
               </Card>
             );
           })

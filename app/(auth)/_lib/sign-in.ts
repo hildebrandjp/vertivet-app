@@ -10,7 +10,7 @@ import {
   readFields,
 } from "@/app/shared/forms/form-state";
 import { normalizeEmail } from "@/app/shared/forms/normalize";
-import { isDemoMode } from "@/app/shared/server/env";
+import { isDemoMode, isLocalPortalBackend } from "@/app/shared/server/env";
 import {
   getPortalSession,
   type Portal,
@@ -32,7 +32,11 @@ export async function signIn(
   audience: Portal,
 ): Promise<LoginState> {
   const input = readFields(data, LOGIN_FIELDS);
-  const values = { email: input.email.trim(), remember: input.remember };
+  const values = {
+    email: input.email.trim(),
+    remember: input.remember,
+    clinic: input.clinic.trim(),
+  };
   let existing: Awaited<ReturnType<typeof getPortalSession>>;
   try {
     existing = await getPortalSession(audience);
@@ -56,9 +60,13 @@ export async function signIn(
     redirect(portalHome(audience), RedirectType.replace);
   }
 
+  const local = isLocalPortalBackend();
+  if (local && audience === "clinic" && !values.clinic)
+    return fieldErrorState({ clinic: "Enter your clinic ID." }, values);
   const auth = await authenticate({
     email: normalizeEmail(result.data.email),
     password: result.data.password,
+    ...(local && { portal: audience, clinic: values.clinic }),
   });
   if (!auth.ok)
     return messageErrorState(AUTH_ERROR_MESSAGES[auth.code], values);
@@ -73,7 +81,7 @@ export async function signIn(
   }
 
   await createSession(audience, auth.token, {
-    remember: isRemembered(result.data.remember),
+    remember: !local && isRemembered(result.data.remember),
   });
   redirect(portalHome(audience), RedirectType.replace);
 }

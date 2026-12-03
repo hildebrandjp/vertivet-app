@@ -197,6 +197,17 @@ export async function changeDemoOrder(
     if (command.kind === "release_result") {
       if (!canReleaseResult(order)) return false;
       updated = { ...existing, status: "released" };
+    } else if (command.kind === "record_result") {
+      if (order.kind !== "lab" || order.status !== "ordered") return false;
+      updated = { ...existing, result: command.result, status: "ready" };
+    } else if (command.kind === "activate_prescription") {
+      if (order.kind !== "prescription" || order.status !== "draft")
+        return false;
+      updated = {
+        ...existing,
+        status: "active",
+        refillsRemaining: command.refills,
+      };
     } else {
       if (!canAuthorizeRefill(order)) return false;
       updated = {

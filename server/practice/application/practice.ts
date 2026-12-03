@@ -43,6 +43,7 @@ export const SESSION_SECONDS = 8 * SECONDS_PER_HOUR;
 
 export interface Member extends MemberSummary {
   clinicId: string;
+  role: "administrator" | "veterinarian" | "staff";
   userId: string;
 }
 
@@ -77,13 +78,27 @@ export interface PracticeStore {
 
 export class PracticeError extends Error {}
 
-const hashToken = (token: string) =>
+export const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
 export async function hashPassword(password: string) {
   const salt = randomBytes(PASSWORD_SALT_BYTES).toString("hex");
   const key = (await deriveKey(password, salt, PASSWORD_KEY_BYTES)) as Buffer;
   return `${salt}:${key.toString("hex")}`;
+}
+
+export async function checkPassword(password: string, hash?: string) {
+  const [
+    salt = FALLBACK_PASSWORD_HASH.salt,
+    expected = FALLBACK_PASSWORD_HASH.key,
+  ] = hash?.split(":") ?? [];
+  const key = (await deriveKey(password, salt, PASSWORD_KEY_BYTES)) as Buffer;
+  const expectedKey = Buffer.from(expected, "hex");
+  return (
+    !!hash &&
+    expectedKey.length === key.length &&
+    timingSafeEqual(key, expectedKey)
+  );
 }
 
 function required(value: string, max: number, label: string) {
@@ -111,23 +126,8 @@ export function practice(store: PracticeStore) {
         clinic.trim().toLowerCase(),
         normalizeEmail(email),
       );
-      const [
-        salt = FALLBACK_PASSWORD_HASH.salt,
-        expected = FALLBACK_PASSWORD_HASH.key,
-      ] = user?.passwordHash.split(":") ?? [];
-      const key = (await deriveKey(
-        password,
-        salt,
-        PASSWORD_KEY_BYTES,
-      )) as Buffer;
-      const expectedKey = Buffer.from(expected, "hex");
-      if (
-        !user ||
-        expectedKey.length !== key.length ||
-        !timingSafeEqual(key, expectedKey)
-      ) {
-        throw new PracticeError(INVALID_CREDENTIALS);
-      }
+      const valid = await checkPassword(password, user?.passwordHash);
+      if (!valid || !user) throw new PracticeError(INVALID_CREDENTIALS);
       const token = randomBytes(SESSION_TOKEN_BYTES).toString("hex");
       await store.createSession(
         user,
