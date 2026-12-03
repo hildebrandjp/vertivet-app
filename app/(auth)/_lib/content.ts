@@ -1,13 +1,9 @@
 /** Marketing copy and imagery for the auth screens' brand panel. */
 export const AUTH_HERO = {
-  /**
-   * Drop the final photo in /public and update src/width/height here.
-   * The SVG is a lightweight placeholder illustration.
-   */
   image: {
-    src: "/images/auth/hero-pets.svg",
-    width: 480,
-    height: 460,
+    src: "/images/auth/login_image.png",
+    width: 352,
+    height: 352,
   },
   title: "Professional Care for Your Best Friends.",
   description:

@@ -1,19 +1,16 @@
-/**
- * Static dashboard copy and imagery. Replace the placeholder SVGs with the
- * final photos (and update width/height) when the assets are available.
- */
+/** Static dashboard copy and imagery. */
 export const DASHBOARD_CONTENT = {
   welcome: {
     eyebrow: "Your pet's health, all in one place",
     tagline: "A little care today. A healthier tomorrow.",
     image: {
-      src: "/images/dashboard/welcome-vet.svg",
-      width: 560,
-      height: 440,
+      src: "/images/dashboard/dashboard1.png",
+      width: 373,
+      height: 292,
     },
   },
   clinic: {
-    image: { src: "/images/dashboard/clinic.svg", width: 520, height: 420 },
+    image: { src: "/images/dashboard/dashboard2.png", width: 342, height: 274 },
     alt: "VertiVet clinic reception",
   },
 } as const;

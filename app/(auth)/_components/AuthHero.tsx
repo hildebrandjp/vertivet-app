@@ -6,7 +6,7 @@ import styles from "./AuthHero.module.css";
 /**
  * Brand panel: illustration, headline and pitch. The image is decorative
  * (empty alt). It is the LCP element on desktop, so it loads eagerly; on
- * phones it sits below the form, where an eager SVG costs very little.
+ * phones it sits below the form, where it remains below the primary task.
  */
 export function AuthHero({ className }: { className?: string }) {
   const { image, title, description } = AUTH_HERO;
