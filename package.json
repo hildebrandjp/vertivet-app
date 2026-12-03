@@ -11,7 +11,8 @@
     "format": "biome format --write",
     "db:migrate": "tsx scripts/practice-db.ts migrate",
     "db:seed": "tsx scripts/practice-db.ts seed",
-    "test:practice": "tsx --test server/practice/infrastructure/isolation.test.ts"
+    "test:practice": "tsx --test server/practice/infrastructure/isolation.test.ts",
+    "test:clinical-api": "tsx --test scripts/clinical-api-contract.test.ts"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
