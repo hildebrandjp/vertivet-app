@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { PortalLogin } from "@/app/(auth)/_components/PortalLogin";
 import { ROUTES } from "@/app/shared/config/routes";
+import { redirectIfSignedIn } from "@/app/shared/server/portal-session";
 import {
   CalendarIcon,
   FileTextIcon,
@@ -18,6 +20,16 @@ export const metadata: Metadata = {
 };
 
 export default function ClinicalLogin() {
+  return (
+    <Suspense fallback={null}>
+      <ClinicSignIn />
+    </Suspense>
+  );
+}
+
+async function ClinicSignIn() {
+  await redirectIfSignedIn("clinic");
+
   return (
     <main className={styles.page}>
       <section className={styles.login}>
