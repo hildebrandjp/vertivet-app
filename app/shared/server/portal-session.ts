@@ -107,6 +107,10 @@ export const getPortalSession = cache(async (portal: Portal) => {
   return session?.portal === portal ? session : null;
 });
 
+export async function redirectIfSignedIn(portal: Portal) {
+  if (await getPortalSession(portal)) redirect(portalHome(portal));
+}
+
 export async function redirectIfSessionEnded(portal: Portal, token: string) {
   const session = await verifyPortalToken(token);
   if (session?.portal !== portal) {

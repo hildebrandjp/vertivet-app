@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ROUTES } from "@/app/shared/config/routes";
+import { redirectIfSignedIn } from "@/app/shared/server/portal-session";
 import { TextLink } from "@/app/shared/ui/TextLink";
 import { AuthScreen } from "../_components/AuthScreen";
 import { PortalLogin } from "../_components/PortalLogin";
@@ -11,6 +13,16 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <OwnerSignIn />
+    </Suspense>
+  );
+}
+
+async function OwnerSignIn() {
+  await redirectIfSignedIn("owner");
+
   return (
     <AuthScreen
       title="Welcome Back"
