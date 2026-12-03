@@ -69,3 +69,22 @@ SQLite files default to `.data/vertivet.sqlite3`. Set `VERTIVET_DB_PATH` to an a
 Run `npm run test:practice` to verify the GraphQL service and tenant constraints against an in-memory SQLite database.
 
 A session belongs to a clinic membership. Tenant-owned records use composite keys and foreign keys, and the service derives the clinic from the authenticated session. The workspace loads 20 patients and 20 upcoming appointments per page. The appointment picker uses the current patient page. SQLite deployment assumes a single writable database volume.
+
+## Clinical REST staging checks
+
+`npm run test:clinical-api` checks the REST backend used by `/clinic`. By default it sends read-only requests directly to the staging API, so the portal's server checks cannot hide an API permission mismatch.
+
+Set `VERTIVET_STAGING_API_URL` to the staging API origin. In two separate staging clinics, seed one owner and one patient each. Use globally distinct patient IDs, owner IDs, and unique patient search terms. Add a chart entry and vitals to each patient so the role checks can detect accidental disclosure. Set the following environment variables through your local secret store or CI:
+
+| Clinic A | Clinic B | Value |
+| --- | --- | --- |
+| `VERTIVET_A_VET_TOKEN` | `VERTIVET_B_VET_TOKEN` | Veterinarian bearer token |
+| `VERTIVET_A_STAFF_TOKEN` | `VERTIVET_B_STAFF_TOKEN` | Clinic Staff bearer token |
+| `VERTIVET_A_ADMIN_TOKEN` | `VERTIVET_B_ADMIN_TOKEN` | Clinic Administrator bearer token |
+| `VERTIVET_A_PATIENT_ID` | `VERTIVET_B_PATIENT_ID` | Seeded patient ID |
+| `VERTIVET_A_PATIENT_QUERY` | `VERTIVET_B_PATIENT_QUERY` | Unique search term for that patient |
+| `VERTIVET_A_OWNER_ID` | `VERTIVET_B_OWNER_ID` | Seeded owner ID |
+
+With disposable staging patients, run `VERTIVET_STAGING_WRITE_CHECKS=1 npm run test:clinical-api` to include exam-note and practice settings write checks. The run creates one labeled exam note in each clinic, verifies that denied requests leave no note, and briefly toggles and restores the audio-alert setting in each clinic. Use isolated test clinics, and reset the disposable fixtures after the run.
+
+The staging pilot also needs checks for the remaining clinical commands. Walk one visit from staff intake through veterinarian exam and result release. Confirm the released result appears in the correct owner's medical records. Check that audit entries identify the actor, clinic, action, and record for result releases, client exports, and practice settings changes. Confirm how prescription drafts become active with the clinic team before enabling that transition.
