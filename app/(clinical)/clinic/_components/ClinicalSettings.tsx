@@ -109,7 +109,11 @@ export function ClinicalSettings({
       <SectionHeader
         as="h1"
         title="Clinical Practice & Staff Settings"
-        description="Manage exam room allocations, veterinarian rosters, emergency walk-in buffers, and lab integrations."
+        description={
+          canManage
+            ? "Update your profile or manage exam rooms, staff rosters, pharmacy settings, and emergency alerts."
+            : "Update your profile and view practice settings. Clinic administrators can change practice-wide settings."
+        }
       />
       <div className={styles.workspace}>
         <Card padding="sm" className={styles.sidebar}>

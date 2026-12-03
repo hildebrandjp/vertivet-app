@@ -4,6 +4,14 @@ import { getClientDirectory } from "../../_lib/registry-data";
 export async function GET() {
   const owners = await getClientDirectory();
   const cacheControl = { "Cache-Control": "private, no-store" };
+  if (owners === "forbidden")
+    return new Response(
+      "Only clinic administrators can export the client directory.",
+      {
+        status: 403,
+        headers: cacheControl,
+      },
+    );
   if (!owners)
     return new Response("Could not export the client directory.", {
       status: 502,

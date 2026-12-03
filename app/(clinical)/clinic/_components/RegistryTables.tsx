@@ -73,9 +73,11 @@ const VACCINATION_TONES = {
 export function PatientsTable({
   patients,
   entries,
+  canViewCharts,
 }: {
   patients: ClinicalPatient[];
   entries: ClinicalEntry[];
+  canViewCharts: boolean;
 }) {
   const byPatient = Map.groupBy(entries, ({ patientId }) => patientId);
   return (
@@ -142,12 +144,14 @@ export function PatientsTable({
           </TableCell>
           <TableCell>
             <div className={styles.actions}>
-              <PatientChart
-                patient={patient}
-                entries={byPatient.get(patient.id) ?? []}
-                label="Medical Chart"
-                primary
-              />
+              {canViewCharts && (
+                <PatientChart
+                  patient={patient}
+                  entries={byPatient.get(patient.id) ?? []}
+                  label="Medical Chart"
+                  primary
+                />
+              )}
               <ClinicalAction
                 kind="microchip"
                 id={patient.id}

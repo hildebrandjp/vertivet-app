@@ -4,6 +4,7 @@ import { requireClinician } from "@/app/shared/server/clinical-session";
 import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
 import { selectDemoClients } from "./client-directory";
 import { getDemoPractice } from "./demo";
+import { hasClinicalPermission, scopeClinicalRecords } from "./permissions";
 import {
   groupRegistryOwners,
   REGISTRY_PAGE_SIZE,
@@ -17,9 +18,11 @@ export async function getRegistry(query: RegistryQuery): Promise<RegistryPage> {
   const session = await requireClinician();
   if (session.demo) {
     const { overview, clients } = await getDemoPractice();
-    return query.tab === "owners"
-      ? selectDemoClients(overview, clients, query)
-      : selectDemoRegistry(overview, query);
+    const registry =
+      query.tab === "owners"
+        ? selectDemoClients(overview, clients, query)
+        : selectDemoRegistry(overview, query);
+    return scopeClinicalRecords(session.clinician.role, registry);
   }
   const params = new URLSearchParams({
     tab: query.tab,
@@ -38,11 +41,15 @@ export async function getRegistry(query: RegistryQuery): Promise<RegistryPage> {
     await redirectIfSessionEnded("clinic", session.token);
   if (!result.ok || !result.data)
     throw new Error("Could not load the patient registry.");
-  return result.data;
+  return scopeClinicalRecords(session.clinician.role, result.data);
 }
 
-export async function getClientDirectory(): Promise<RegistryOwner[] | null> {
+export async function getClientDirectory(): Promise<
+  RegistryOwner[] | "forbidden" | null
+> {
   const session = await requireClinician();
+  if (!hasClinicalPermission(session.clinician.role, "exportClients"))
+    return "forbidden";
   if (session.demo) {
     const { overview, clients } = await getDemoPractice();
     return groupRegistryOwners(overview.patients, clients);

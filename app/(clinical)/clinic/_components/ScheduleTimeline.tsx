@@ -28,10 +28,12 @@ export function ScheduleDayTimeline({
   schedule,
   day,
   isToday,
+  canViewCharts,
 }: {
   schedule: ClinicSchedule;
   day: ScheduleDay;
   isToday: boolean;
+  canViewCharts: boolean;
 }) {
   const patients = new Map(
     schedule.patients.map((patient) => [patient.id, patient]),
@@ -106,7 +108,7 @@ export function ScheduleDayTimeline({
                   {status.label}
                 </Badge>
               )}
-              {active && patient && (
+              {canViewCharts && active && patient && (
                 <PatientChart
                   patient={patient}
                   entries={entriesByPatient.get(patient.id) ?? []}

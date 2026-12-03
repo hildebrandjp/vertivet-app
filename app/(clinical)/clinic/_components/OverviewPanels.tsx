@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ROUTES } from "@/app/shared/config/routes";
 import { Alert } from "@/app/shared/ui/Alert";
 import { Badge } from "@/app/shared/ui/Badge";
 import { Card } from "@/app/shared/ui/Card";
@@ -9,17 +10,21 @@ import {
   StethoscopeIcon,
 } from "@/app/shared/ui/icons";
 import { SectionHeader } from "@/app/shared/ui/SectionHeader";
+import { TextLink } from "@/app/shared/ui/TextLink";
 import { Heading, Text } from "@/app/shared/ui/Typography";
 import type { ClinicalPatient, PracticeOverview } from "../_lib/model";
 import styles from "../clinic.module.css";
 import { ClinicalAction } from "./ClinicalAction";
+import { CreateOrder } from "./OrderDialogs";
 
 export function SummaryCards({
   counts,
   inExam,
+  canProvideCare,
 }: {
   counts: PracticeOverview["counts"];
   inExam: number;
+  canProvideCare: boolean;
 }) {
   const cards = [
     {
@@ -38,11 +43,15 @@ export function SummaryCards({
       value: `${counts.owners} Owners`,
       Icon: StethoscopeIcon,
     },
-    {
-      label: "Pending Lab Rx",
-      value: `${counts.reports} Reports`,
-      Icon: FileTextIcon,
-    },
+    ...(canProvideCare
+      ? [
+          {
+            label: "Pending Lab Rx",
+            value: `${counts.reports} Reports`,
+            Icon: FileTextIcon,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -140,19 +149,12 @@ export function VitalsPanel({
             fullWidth
           />
           <div className={styles.inline}>
-            <ClinicalAction
-              kind="prescription"
-              id={patient.id}
-              patient={patient.name}
-              label="Write Rx"
-            />
-            <ClinicalAction
-              kind="lab"
-              id={patient.id}
-              patient={patient.name}
-              label="Order Lab"
-            />
+            <CreateOrder kind="prescription" patients={[patient]} />
+            <CreateOrder kind="lab" patients={[patient]} />
           </div>
+          <TextLink href={`${ROUTES.clinicalDashboard}?view=diagnostics`}>
+            Track orders in Rx &amp; Diagnostics
+          </TextLink>
         </>
       )}
     </Card>

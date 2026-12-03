@@ -95,13 +95,18 @@ export function CreateOrder({
   patients: OrderPatient[];
 }) {
   const [open, setOpen] = useState(false);
-  const [fields, setFields] = useState({ patientId: "", title: "", notes: "" });
+  const initialPatientId = patients.length === 1 ? patients[0].id : "";
+  const [fields, setFields] = useState({
+    patientId: initialPatientId,
+    title: "",
+    notes: "",
+  });
   const patientInput = useId();
   const rx = kind === "prescription";
   const title = rx ? "Write Digital Prescription" : "Order Lab Diagnostics";
   function close() {
     setOpen(false);
-    setFields({ patientId: "", title: "", notes: "" });
+    setFields({ patientId: initialPatientId, title: "", notes: "" });
   }
   const setField = (key: keyof typeof fields, value: string) =>
     setFields((current) => ({ ...current, [key]: value }));
@@ -120,7 +125,9 @@ export function CreateOrder({
           kind="create_order"
           submit={rx ? "Save Prescription Draft" : "Place Lab Order"}
           close={close}
-          description={rx ? "Save a draft for clinical review." : undefined}
+          description={
+            rx ? "The draft appears in Rx & Diagnostics for review." : undefined
+          }
         >
           <input type="hidden" name="orderKind" value={kind} />
           <Field label="Patient" id={patientInput} required>

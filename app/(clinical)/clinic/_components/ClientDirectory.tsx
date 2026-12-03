@@ -129,10 +129,12 @@ function ClientTable({ owners }: { owners: RegistryOwner[] }) {
 export function ClientDirectory({
   filters,
   registry,
+  canExport,
   practiceCounts,
 }: {
   filters: RegistryQuery;
   registry: RegistryPage;
+  canExport: boolean;
   practiceCounts: PracticeOverview["counts"];
 }) {
   const { page, total, owners, clientSummary, counts, recentCount } = registry;
@@ -178,14 +180,16 @@ export function ClientDirectory({
         description="Manage client contacts, review recent consultations, and see registered family pets."
         actions={
           <div className={styles.actions}>
-            <ButtonLink
-              href={ROUTES.clinicalRegistryExport}
-              variant="secondary"
-              download
-              prefetch={false}
-            >
-              Export Client Directory (CSV)
-            </ButtonLink>
+            {canExport && (
+              <ButtonLink
+                href={ROUTES.clinicalRegistryExport}
+                variant="secondary"
+                download
+                prefetch={false}
+              >
+                Export Client Directory (CSV)
+              </ButtonLink>
+            )}
             <ClinicalAction
               kind="client_intake"
               label="+ New Client Intake"

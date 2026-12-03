@@ -9,9 +9,12 @@ import {
   type OrderQuery,
   type OrdersPage,
 } from "./diagnostics";
+import { hasClinicalPermission } from "./permissions";
 
-export async function getOrders(query: OrderQuery): Promise<OrdersPage> {
+export async function getOrders(query: OrderQuery): Promise<OrdersPage | null> {
   const session = await requireClinician();
+  if (!hasClinicalPermission(session.clinician.role, "clinicalCare"))
+    return null;
   if (session.demo) return getDemoOrders(query);
   const params = new URLSearchParams({
     status: query.filter,
@@ -32,7 +35,8 @@ export async function getOrders(query: OrderQuery): Promise<OrdersPage> {
 
 export async function updateOrder(command: OrderCommand): Promise<boolean> {
   const session = await requireClinician();
-  if (session.clinician.role !== "veterinarian") return false;
+  if (!hasClinicalPermission(session.clinician.role, "clinicalCare"))
+    return false;
   if (session.demo) return changeDemoOrder(command, session.clinician);
   // The API must enforce clinic tenancy, allowed transitions, and audit writes.
   const result = await apiRequest("/clinical/commands", {
