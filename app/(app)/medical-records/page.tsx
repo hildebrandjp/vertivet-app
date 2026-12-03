@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ROUTES, routeTo } from "@/app/shared/config/routes";
 import { SectionHeader } from "@/app/shared/ui/SectionHeader";
@@ -18,7 +19,13 @@ async function Records({ searchParams }: RecordsProps) {
     typeof query.recordId === "string" ? query.recordId : undefined;
   const selectedPets = petId ? pets.filter((pet) => pet.id === petId) : pets;
   const pet = petId ? selectedPets[0] : undefined;
-  const backHref = pet && recordId ? routeTo.petRecords(pet.id) : ROUTES.pets;
+  if (recordId) {
+    const matches = selectedPets.filter((item) =>
+      item.clinicalRecords?.some((record) => record.id === recordId),
+    );
+    if (matches.length !== 1) notFound();
+    redirect(routeTo.medicalRecord(matches[0].id, recordId));
+  }
 
   return (
     <>
@@ -26,14 +33,12 @@ async function Records({ searchParams }: RecordsProps) {
         as="h1"
         title={pet ? `Medical Records for ${pet.name}` : "Medical Records"}
         actions={
-          <TextLink href={backHref} className={styles.noPrint}>
-            {pet && recordId
-              ? `All Records for ${pet.name}`
-              : "Back to My Pets"}
+          <TextLink href={ROUTES.pets} className={styles.noPrint}>
+            Back to My Pets
           </TextLink>
         }
       />
-      <ClinicalRecords pets={selectedPets} recordId={recordId} full />
+      <ClinicalRecords pets={selectedPets} full />
     </>
   );
 }
