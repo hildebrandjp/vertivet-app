@@ -25,8 +25,10 @@ export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
 export const routeTo = {
   bookPet: (petId: string) =>
     `${ROUTES.newAppointment}?${new URLSearchParams({ petId })}`,
-  petRecords: (petId: string, recordId?: string) =>
-    `${ROUTES.medicalRecords}?${new URLSearchParams(recordId ? { petId, recordId } : { petId })}`,
+  petRecords: (petId: string) =>
+    `${ROUTES.medicalRecords}?${new URLSearchParams({ petId })}`,
+  medicalRecord: (petId: string, recordId: string) =>
+    `${ROUTES.medicalRecords}/${encodeURIComponent(petId)}/${encodeURIComponent(recordId)}`,
   pet: (id: string) => `${ROUTES.pets}/${encodeURIComponent(id)}`,
   appointment: (id: string) =>
     `${ROUTES.appointments}?${new URLSearchParams({ visit: id })}`,

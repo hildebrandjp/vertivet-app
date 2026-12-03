@@ -12,18 +12,15 @@ import { PrintRecordsButton } from "./PrintRecordsButton";
 
 export function ClinicalRecords({
   pets,
-  recordId,
   full = false,
 }: {
   pets: Pet[];
-  recordId?: string;
   full?: boolean;
 }) {
   const records = pets
     .flatMap((pet) =>
       (pet.clinicalRecords ?? []).map((record) => ({ pet, record })),
     )
-    .filter(({ record }) => !recordId || record.id === recordId)
     .sort((a, b) => b.record.date.localeCompare(a.record.date));
   const shown = full ? records : records.slice(0, 4);
 
@@ -55,9 +52,7 @@ export function ClinicalRecords({
         />
         {!shown.length && (
           <Text tone="muted" variant="supporting">
-            {recordId
-              ? "This report is unavailable."
-              : "No clinical records available."}
+            No clinical records available.
           </Text>
         )}
         {shown.length > 0 && (
@@ -94,14 +89,13 @@ export function ClinicalRecords({
                       ? "Passed / Normal"
                       : "Follow-up Advised"}
                   </Badge>
-                  {!full && (
-                    <TextLink
-                      href={routeTo.petRecords(pet.id, record.id)}
-                      aria-label={`View report: ${record.title} for ${pet.name}`}
-                    >
-                      View Report →
-                    </TextLink>
-                  )}
+                  <TextLink
+                    href={routeTo.medicalRecord(pet.id, record.id)}
+                    aria-label={`View report: ${record.title} for ${pet.name}`}
+                    className={styles.noPrint}
+                  >
+                    View Report →
+                  </TextLink>
                 </div>
               </li>
             ))}
