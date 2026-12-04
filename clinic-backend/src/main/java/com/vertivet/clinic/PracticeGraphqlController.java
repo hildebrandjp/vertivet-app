@@ -1,6 +1,5 @@
 package com.vertivet.clinic;
 
-import static com.vertivet.clinic.PracticeGraphqlTransport.NEXT_TOKEN_CONTEXT;
 import static com.vertivet.clinic.PracticeGraphqlTransport.SESSION_CONTEXT;
 
 import com.vertivet.clinic.PracticeGraphqlTransport.RequestSession;
@@ -20,23 +19,21 @@ import org.springframework.stereotype.Controller;
 @Controller
 class PracticeGraphqlController {
   private final PracticeService practice;
-  private final ClinicSessions sessions;
-
-  PracticeGraphqlController(PracticeService practice, ClinicSessions sessions) {
+  PracticeGraphqlController(PracticeService practice) {
     this.practice = practice;
-    this.sessions = sessions;
   }
 
   @QueryMapping
   ClinicSessions.Member me(@ContextValue(SESSION_CONTEXT) RequestSession session) {
-    return session.member();
+    return session.member().orElse(null);
   }
 
   @QueryMapping
   PracticeService.Workspace workspace(@ContextValue(SESSION_CONTEXT) RequestSession session,
                                       @Argument int patientOffset, @Argument int appointmentOffset) {
-    var member = session.member();
-    return member == null ? null : practice.workspace(member, patientOffset, appointmentOffset);
+    return session.member()
+        .map(member -> practice.workspace(member, patientOffset, appointmentOffset))
+        .orElse(null);
   }
 
   @QueryMapping
@@ -53,18 +50,19 @@ class PracticeGraphqlController {
   boolean signIn(@ContextValue(SESSION_CONTEXT) RequestSession session, @Argument String clinic,
                  @Argument String email, @Argument String password, DataFetchingEnvironment environment) {
     requireSingleMutation(environment);
-    if (session.member() != null) throw new PracticeException("Sign out before signing in again.");
-    String token = sessions.signIn(clinic, email, password)
-        .orElseThrow(() -> new PracticeException("Invalid clinic or credentials."));
-    environment.getGraphQlContext().put(NEXT_TOKEN_CONTEXT, token);
+    if (session.member().isPresent()) {
+      throw new PracticeException("Sign out before signing in again.");
+    }
+    if (!session.signIn(clinic, email, password)) {
+      throw new PracticeException("Invalid clinic or credentials.");
+    }
     return true;
   }
 
   @MutationMapping
   boolean signOut(@ContextValue(SESSION_CONTEXT) RequestSession session, DataFetchingEnvironment environment) {
     requireSingleMutation(environment);
-    sessions.signOut(session.token());
-    environment.getGraphQlContext().put(NEXT_TOKEN_CONTEXT, "clear");
+    session.signOut();
     return true;
   }
 
@@ -90,9 +88,7 @@ class PracticeGraphqlController {
   }
 
   private static ClinicSessions.Member requireMember(RequestSession session) {
-    var member = session.member();
-    if (member == null) throw new PracticeException("Sign in to access this clinic.");
-    return member;
+    return session.member().orElseThrow(() -> new PracticeException("Sign in to access this clinic."));
   }
 
   private static void requireSingleMutation(DataFetchingEnvironment environment) {

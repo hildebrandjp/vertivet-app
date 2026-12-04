@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +27,12 @@ import org.springframework.test.context.DynamicPropertySource;
         "clinic.cors-origin=https://practice.example.test"
     })
 class PracticeGraphqlTest {
+  private static final String BOOK_APPOINTMENT = """
+      mutation ($patient: ID!, $start: String!) {
+        bookAppointment(patientId: $patient, startsAt: $start, reason: "Checkup") { id }
+      }
+      """;
+
   @Autowired
   TestRestTemplate http;
 
@@ -40,11 +48,7 @@ class PracticeGraphqlTest {
     String workspace = "{ workspace { member { name clinic } } }";
     assertThat(post(workspace, Map.of(), null).getBody().at("/data/workspace").isNull()).isTrue();
 
-    var signIn = post("""
-        mutation ($password: String!) {
-          signIn(clinic: "demo-central", email: "alex.rivers@example.com", password: $password)
-        }
-        """, Map.of("password", "integration-test-password"), null);
+    var signIn = signIn("demo-central");
     assertThat(signIn.getBody().at("/data/signIn").asBoolean()).isTrue();
     String token = signIn.getHeaders().getFirst(PracticeGraphqlTransport.SESSION_HEADER);
     assertThat(token).matches("[a-f0-9]{32}");
@@ -57,6 +61,28 @@ class PracticeGraphqlTest {
     var signOut = post("mutation { signOut }", Map.of(), token);
     assertThat(signOut.getHeaders().getFirst(PracticeGraphqlTransport.SESSION_HEADER)).isEqualTo("clear");
     assertThat(post(workspace, Map.of(), token).getBody().at("/data/workspace").isNull()).isTrue();
+  }
+
+  @Test
+  void bookingRejectsCrossClinicPatientsAndDuplicateAppointments() {
+    String centralToken = signIn("demo-central").getHeaders().getFirst(PracticeGraphqlTransport.SESSION_HEADER);
+    String northToken = signIn("demo-north").getHeaders().getFirst(PracticeGraphqlTransport.SESSION_HEADER);
+    var registration = post("""
+        mutation {
+          registerPatient(name: "Pepper", species: cat, owner: "Alex", email: "alex@example.test") { id }
+        }
+        """, Map.of(), centralToken);
+    String patient = registration.getBody().at("/data/registerPatient/id").asText();
+    String start = Instant.now().plus(1, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS)
+        .toString().replace("Z", ".000Z");
+    var booking = Map.<String, Object>of("patient", patient, "start", start);
+
+    assertThat(exchange(BOOK_APPOINTMENT, booking, northToken).getBody().at("/errors/0/message").asText())
+        .contains("unavailable");
+    assertThat(post(BOOK_APPOINTMENT, booking, centralToken).getBody().at("/data/bookAppointment/id").asText())
+        .isNotBlank();
+    assertThat(exchange(BOOK_APPOINTMENT, booking, centralToken).getBody().at("/errors/0/message").asText())
+        .contains("already booked");
   }
 
   @Test
@@ -77,7 +103,21 @@ class PracticeGraphqlTest {
     assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
   }
 
+  private ResponseEntity<JsonNode> signIn(String clinic) {
+    return post("""
+        mutation ($clinic: String!, $password: String!) {
+          signIn(clinic: $clinic, email: "alex.rivers@example.com", password: $password)
+        }
+        """, Map.of("clinic", clinic, "password", "integration-test-password"), null);
+  }
+
   private ResponseEntity<JsonNode> post(String query, Map<String, Object> variables, String token) {
+    var response = exchange(query, variables, token);
+    assertThat(response.getBody().has("errors")).isFalse();
+    return response;
+  }
+
+  private ResponseEntity<JsonNode> exchange(String query, Map<String, Object> variables, String token) {
     var headers = new HttpHeaders();
     headers.setContentType(MediaType.APPLICATION_JSON);
     if (token != null) headers.setBearerAuth(token);
@@ -85,7 +125,6 @@ class PracticeGraphqlTest {
         new HttpEntity<>(Map.of("query", query, "variables", variables), headers), JsonNode.class);
     assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
     assertThat(response.getBody()).isNotNull();
-    assertThat(response.getBody().has("errors")).isFalse();
     return response;
   }
 }

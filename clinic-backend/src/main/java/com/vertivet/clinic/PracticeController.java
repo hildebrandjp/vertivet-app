@@ -1,7 +1,9 @@
 package com.vertivet.clinic;
 
 import java.util.List;
-import java.util.Map;
+import com.vertivet.clinic.PracticeService.Appointment;
+import com.vertivet.clinic.PracticeService.Page;
+import com.vertivet.clinic.PracticeService.Patient;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,15 +24,21 @@ public class PracticeController {
   }
 
   @GetMapping("/workspace")
-  public Map<String, Object> workspace(
+  public WorkspaceResponse workspace(
       @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
     var member = sessions.member(ClinicSessions.bearerToken(authorization))
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
-    return Map.of(
-        "member", Map.of("name", member.name(), "clinic", member.clinic()),
-        "notificationScope", member.clinicId(),
-        "patients", Map.of("items", practice.allPatients(member), "hasMore", false),
-        "appointments", Map.of("items", List.of(), "hasMore", false),
-        "upcomingNotifications", List.of());
+    return new WorkspaceResponse(
+        new MemberResponse(member.name(), member.clinic()),
+        member.clinicId(),
+        new Page<>(practice.allPatients(member), false),
+        new Page<>(List.of(), false),
+        List.of());
   }
+
+  public record MemberResponse(String name, String clinic) {}
+
+  public record WorkspaceResponse(MemberResponse member, String notificationScope,
+                                  Page<Patient> patients, Page<Appointment> appointments,
+                                  List<Appointment> upcomingNotifications) {}
 }

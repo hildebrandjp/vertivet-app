@@ -1,6 +1,7 @@
 package com.vertivet.clinic;
 
 import graphql.analysis.MaxQueryComplexityInstrumentation;
+import java.util.Optional;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.graphql.server.WebGraphQlInterceptor;
@@ -10,7 +11,7 @@ import org.springframework.http.HttpHeaders;
 class PracticeGraphqlTransport {
   static final String SESSION_HEADER = "X-Vertivet-Practice-Session";
   static final String SESSION_CONTEXT = "practiceSession";
-  static final String NEXT_TOKEN_CONTEXT = "practiceNextToken";
+  private static final String CLEAR_SESSION = "clear";
 
   @Bean
   MaxQueryComplexityInstrumentation practiceQueryComplexity() {
@@ -27,15 +28,39 @@ class PracticeGraphqlTransport {
       return chain.next(request).doOnNext(response -> {
         var headers = response.getResponseHeaders();
         headers.setCacheControl("private, no-store");
-        String nextToken = response.getExecutionInput().getGraphQLContext().get(NEXT_TOKEN_CONTEXT);
+        String nextToken = session.responseToken;
         if (nextToken != null) headers.set(SESSION_HEADER, nextToken);
       });
     };
   }
 
-  record RequestSession(String token, ClinicSessions sessions) {
-    ClinicSessions.Member member() {
-      return sessions.member(token).orElse(null);
+  static final class RequestSession {
+    private final String token;
+    private final ClinicSessions sessions;
+    private Optional<ClinicSessions.Member> member;
+    private String responseToken;
+
+    RequestSession(String token, ClinicSessions sessions) {
+      this.token = token;
+      this.sessions = sessions;
+    }
+
+    synchronized Optional<ClinicSessions.Member> member() {
+      if (member == null) {
+        member = sessions.member(token);
+      }
+      return member;
+    }
+
+    boolean signIn(String clinic, String email, String password) {
+      var newToken = sessions.signIn(clinic, email, password);
+      newToken.ifPresent(value -> responseToken = value);
+      return newToken.isPresent();
+    }
+
+    void signOut() {
+      sessions.signOut(token);
+      responseToken = CLEAR_SESSION;
     }
   }
 }
