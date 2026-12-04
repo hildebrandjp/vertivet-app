@@ -3,6 +3,7 @@ import {
   execute,
   GraphQLError,
   getOperationAST,
+  Kind,
   parse,
   validate,
   visit,
@@ -22,7 +23,6 @@ import {
 const OPERATION_LIMITS = {
   tokens: 500,
   fields: 40,
-  mutationSelections: 1,
 } as const;
 
 const schema = buildSchema(`
@@ -55,21 +55,18 @@ const schema = buildSchema(`
 
 type Service = ReturnType<typeof practice>;
 
-export async function runPracticeGraphQL(
-  service: Service,
-  input: {
-    query: string;
-    variables?: Record<string, unknown>;
-    operationName?: string;
-  },
-  token?: string,
-) {
+interface PracticeOperation {
+  query: string;
+  variables?: Record<string, unknown>;
+  operationName?: string;
+}
+
+function prepareOperation({ query, operationName }: PracticeOperation) {
   let document: ReturnType<typeof parse>;
   try {
-    document = parse(input.query, { maxTokens: OPERATION_LIMITS.tokens });
+    document = parse(query, { maxTokens: OPERATION_LIMITS.tokens });
   } catch (error) {
-    if (error instanceof GraphQLError)
-      return { result: { errors: [error.toJSON()] } };
+    if (error instanceof GraphQLError) return { errors: [error.toJSON()] };
     throw error;
   }
   let fields = 0;
@@ -80,30 +77,32 @@ export async function runPracticeGraphQL(
   });
   if (
     fields > OPERATION_LIMITS.fields ||
-    document.definitions.some((node) => node.kind === "FragmentDefinition")
+    document.definitions.some((node) => node.kind === Kind.FRAGMENT_DEFINITION)
   ) {
     return {
-      result: {
-        errors: [
-          { message: "Use a smaller operation without named fragments." },
-        ],
-      },
+      errors: [{ message: "Use a smaller operation without named fragments." }],
     };
   }
   const errors = validate(schema, document);
-  if (errors.length)
-    return { result: { errors: errors.map((error) => error.toJSON()) } };
+  if (errors.length) return { errors: errors.map((error) => error.toJSON()) };
 
-  const operation = getOperationAST(document, input.operationName);
-  if (
-    operation?.operation === "mutation" &&
-    operation.selectionSet.selections.length !==
-      OPERATION_LIMITS.mutationSelections
-  ) {
-    return {
-      result: { errors: [{ message: "Send one mutation field per request." }] },
-    };
+  const operation = getOperationAST(document, operationName);
+  if (operation?.operation === "mutation") {
+    const selections = operation.selectionSet.selections;
+    if (selections.length !== 1 || selections[0]?.kind !== Kind.FIELD) {
+      return { errors: [{ message: "Send one mutation field per request." }] };
+    }
   }
+  return { document };
+}
+
+export async function runPracticeGraphQL(
+  service: Service,
+  input: PracticeOperation,
+  token?: string,
+) {
+  const { document, errors } = prepareOperation(input);
+  if (!document) return { result: { errors } };
 
   let nextToken: string | null | undefined;
   let authenticated: Promise<Member | undefined> | undefined;

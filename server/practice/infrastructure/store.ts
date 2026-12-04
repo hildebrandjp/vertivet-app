@@ -84,9 +84,11 @@ export function knexPracticeStore(db: Knex): PracticeStore {
           })
           .onConflict(["clinic_id", "email"])
           .ignore();
-        const owner = await trx("clients")
-          .where({ clinic_id: clinicId, email: input.email })
-          .first();
+        const owner = await trx<{ id: string; name: string }>("clients")
+          .where("clinic_id", clinicId)
+          .where("email", input.email)
+          .first("id", "name");
+        if (!owner) throw new Error("Could not resolve the registered owner.");
         await trx("patients").insert({
           clinic_id: clinicId,
           id: input.id,
@@ -103,9 +105,10 @@ export function knexPracticeStore(db: Knex): PracticeStore {
       }),
     addAppointment: (clinicId, input) =>
       db.transaction(async (trx) => {
-        const patient = await trx("patients")
-          .where({ clinic_id: clinicId, id: input.patientId })
-          .first();
+        const patient = await trx<{ id: string; name: string }>("patients")
+          .where("clinic_id", clinicId)
+          .where("id", input.patientId)
+          .first("name");
         if (!patient) return undefined;
         const inserted = await trx("appointments")
           .insert({

@@ -1,11 +1,4 @@
-import {
-  createHash,
-  randomBytes,
-  randomUUID,
-  scrypt,
-  timingSafeEqual,
-} from "node:crypto";
-import { promisify } from "node:util";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { normalizeEmail } from "@/app/shared/forms/normalize";
 import { isEmail } from "@/app/shared/forms/validation";
 
@@ -14,18 +7,19 @@ import {
   type BookAppointmentInput,
   LIMITS,
   type MemberSummary,
+  type Page,
   type Patient,
   type RegisterPatientInput,
   SPECIES,
   WORKSPACE_NOTIFICATION_LIMIT,
   WORKSPACE_PAGE_SIZE,
 } from "../../../shared/practice/contracts";
+import { verifyPassword } from "./passwords";
 
-const deriveKey = promisify(scrypt);
+export { hashPassword } from "./passwords";
+
 const SECONDS_PER_HOUR = 60 * 60;
 const MILLISECONDS_PER_SECOND = 1000;
-const PASSWORD_SALT_BYTES = 16;
-const PASSWORD_KEY_BYTES = 64;
 const SESSION_TOKEN_BYTES = 32;
 const HEX_CHARACTERS_PER_BYTE = 2;
 const LEGACY_LIST_LIMIT = 100;
@@ -34,10 +28,6 @@ const ISO_UTC_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const SESSION_TOKEN_PATTERN = new RegExp(
   `^[a-f0-9]{${SESSION_TOKEN_BYTES * HEX_CHARACTERS_PER_BYTE}}$`,
 );
-const FALLBACK_PASSWORD_HASH = {
-  salt: Buffer.alloc(PASSWORD_SALT_BYTES).toString("hex"),
-  key: Buffer.alloc(PASSWORD_KEY_BYTES).toString("hex"),
-};
 
 export const SESSION_SECONDS = 8 * SECONDS_PER_HOUR;
 
@@ -80,10 +70,12 @@ export class PracticeError extends Error {}
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
-export async function hashPassword(password: string) {
-  const salt = randomBytes(PASSWORD_SALT_BYTES).toString("hex");
-  const key = (await deriveKey(password, salt, PASSWORD_KEY_BYTES)) as Buffer;
-  return `${salt}:${key.toString("hex")}`;
+/** Callers fetch one extra result to tell whether another page exists. */
+function workspacePage<T>(items: T[]): Page<T> {
+  return {
+    items: items.slice(0, WORKSPACE_PAGE_SIZE),
+    hasMore: items.length > WORKSPACE_PAGE_SIZE,
+  };
 }
 
 function required(value: string, max: number, label: string) {
@@ -111,21 +103,8 @@ export function practice(store: PracticeStore) {
         clinic.trim().toLowerCase(),
         normalizeEmail(email),
       );
-      const [
-        salt = FALLBACK_PASSWORD_HASH.salt,
-        expected = FALLBACK_PASSWORD_HASH.key,
-      ] = user?.passwordHash.split(":") ?? [];
-      const key = (await deriveKey(
-        password,
-        salt,
-        PASSWORD_KEY_BYTES,
-      )) as Buffer;
-      const expectedKey = Buffer.from(expected, "hex");
-      if (
-        !user ||
-        expectedKey.length !== key.length ||
-        !timingSafeEqual(key, expectedKey)
-      ) {
+      const validPassword = await verifyPassword(password, user?.passwordHash);
+      if (!user || !validPassword) {
         throw new PracticeError(INVALID_CREDENTIALS);
       }
       const token = randomBytes(SESSION_TOKEN_BYTES).toString("hex");
@@ -178,14 +157,8 @@ export function practice(store: PracticeStore) {
           .digest("hex"),
         upcomingNotifications:
           upcoming ?? appointments.slice(0, WORKSPACE_NOTIFICATION_LIMIT),
-        patients: {
-          items: patients.slice(0, WORKSPACE_PAGE_SIZE),
-          hasMore: patients.length === limit,
-        },
-        appointments: {
-          items: appointments.slice(0, WORKSPACE_PAGE_SIZE),
-          hasMore: appointments.length === limit,
-        },
+        patients: workspacePage(patients),
+        appointments: workspacePage(appointments),
       };
     },
     register(member: Member, input: RegisterPatientInput) {

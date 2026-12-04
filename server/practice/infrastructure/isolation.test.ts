@@ -163,6 +163,22 @@ test("SQLite and GraphQL isolate clinic data and revoke sessions", async () => {
     );
     assert.equal(await service.member(afterExpiry.nextToken), undefined);
     assert(await service.member(replacement));
+
+    const rejectedMutation = await runPracticeGraphQL(
+      service,
+      {
+        query:
+          "mutation { ... on Mutation { first: signOut second: signOut } }",
+      },
+      replacement,
+    );
+    assert.equal(
+      rejectedMutation.result.errors?.[0]?.message,
+      "Send one mutation field per request.",
+    );
+    assert.equal(rejectedMutation.nextToken, undefined);
+    assert(await service.member(replacement));
+
     const logout = await runPracticeGraphQL(
       service,
       { query: "mutation { signOut }" },
