@@ -37,6 +37,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 ## Demo sign-in
 
+The deployable clinic backend is now a separate Spring Boot service in `clinic-backend/`. It supports SQLite by default and MySQL through `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, and `SPRING_DATASOURCE_DRIVER=com.mysql.cj.jdbc.Driver`. `compose.yaml` runs it as `clinic-backend` and points the web container at it. The seeded demo clinic accounts use the shared `DEMO_PASSWORD` (default `VertivetDemo2026!`) and can authenticate at `POST /auth/login` with `email`, `password`, and `clinic` (`demo-central` or `demo-north`). The GitHub workflow publishes both the web and clinic-backend images before deployment.
+
 Set `USE_DEMO_ACCOUNT=true` in the application server environment to enable demo sign-in at `/login` and `/clinic/login`. The login forms prefill the demo email and password. Submit the regular login button to open the corresponding dashboard with sample data. The clinical portal defaults to the veterinarian and also offers clinic staff and administrator roles.
 
 For Docker Compose, set the flag in the deployment directory’s `.env` and recreate the web container. Demo mode uses fixtures and needs no `API_BASE_URL`. Set `USE_DEMO_ACCOUNT=false` and configure `API_BASE_URL` to use the real backend. When the flag is unset, local development without an API keeps its demo behavior and production defaults to regular sign-in.
