@@ -1,0 +1,7 @@
+package com.vertivet.clinic;
+import java.time.Instant; import java.util.*; import org.springframework.jdbc.core.JdbcTemplate; import org.springframework.web.bind.annotation.*; import org.springframework.http.HttpStatus; import org.springframework.web.server.ResponseStatusException;
+@RestController @RequestMapping("/practice") public class PracticeController {
+ private final JdbcTemplate db; PracticeController(JdbcTemplate db){this.db=db;}
+ private Map<String,Object> actor(String auth){var t=auth==null?"":auth.replace("Bearer ",""); var x=db.query("SELECT s.user_id,s.clinic_id,u.name,c.name clinic FROM sessions s JOIN users u ON u.id=s.user_id JOIN clinics c ON c.id=s.clinic_id WHERE s.token=? AND s.expires_at>?",(r,n)->Map.<String,Object>of("userId",r.getString("user_id"),"clinicId",r.getString("clinic_id"),"name",r.getString("name"),"clinic",r.getString("clinic")),t,Instant.now()); if(x.isEmpty())throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);return x.get(0);}
+ @GetMapping("/workspace") public Map<String,Object> workspace(@RequestHeader(value="Authorization",required=false)String a){var u=actor(a);String c=(String)u.get("clinicId");return Map.of("member",Map.of("name",u.get("name"),"clinic",u.get("clinic")),"notificationScope",c,"patients",Map.of("items",db.queryForList("SELECT p.id,p.name,p.species,c.name owner FROM patients p JOIN clients c ON c.id=p.client_id WHERE p.clinic_id=?",c),"hasMore",false),"appointments",Map.of("items",List.of(),"hasMore",false),"upcomingNotifications",List.of());}
+}

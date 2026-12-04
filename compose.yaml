@@ -1,16 +1,30 @@
 # Production stack. CI copies this file to the VPS deploy directory, where a
-# .env file next to it holds API_BASE_URL, VERTIVET_ORIGIN and optional USE_DEMO_ACCOUNT.
+# .env file next to it may override image tags, database settings, and the public origin.
 name: vertivet
 
 services:
+  clinic-backend:
+    image: ${CLINIC_IMAGE_REPOSITORY:-ghcr.io/yasexxx/vertivet-clinic-backend}:${CLINIC_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: ${SPRING_DATASOURCE_URL:-jdbc:sqlite:/data/vertivet.sqlite3}
+      SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME:-}
+      SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD:-}
+      SPRING_DATASOURCE_DRIVER: ${SPRING_DATASOURCE_DRIVER:-org.sqlite.JDBC}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-VertivetDemo2026!}
+      CORS_ORIGIN: ${VERTIVET_ORIGIN:-http://localhost:3000}
+    volumes:
+      - clinic-data:/data
+    expose:
+      - "8081"
   web:
     image: ${IMAGE_REPOSITORY:-ghcr.io/yasexxx/vertivet-app}:${IMAGE_TAG:-latest}
     restart: unless-stopped
     environment:
-      API_BASE_URL: ${API_BASE_URL:-}
+      API_BASE_URL: ${API_BASE_URL:-http://clinic-backend:8081}
       USE_DEMO_ACCOUNT: ${USE_DEMO_ACCOUNT:-false}
       # Public HTTPS origin; required when TLS terminates at a reverse proxy.
-      VERTIVET_ORIGIN: ${VERTIVET_ORIGIN:?set VERTIVET_ORIGIN in .env}
+      VERTIVET_ORIGIN: ${VERTIVET_ORIGIN:-}
     ports:
       # Host-only; put your TLS reverse proxy in front of it.
       - "127.0.0.1:3020:3000"
@@ -19,3 +33,4 @@ services:
 
 volumes:
   data:
+  clinic-data:
