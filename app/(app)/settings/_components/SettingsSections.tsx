@@ -26,6 +26,7 @@ const CONTACT_INPUTS = {
 
 interface ContactProps {
   draft: OwnerPreferences;
+  fixedEmail?: boolean;
   errors: FieldErrors<ContactField>;
   onChange: (field: ContactField, value: string) => void;
 }
@@ -35,6 +36,7 @@ function ContactFields({
   errors,
   onChange,
   names,
+  fixedEmail,
 }: ContactProps & { names: ContactField[] }) {
   return (
     <div className={styles.fields}>
@@ -50,6 +52,7 @@ function ContactFields({
             <TextInput
               {...input}
               name={name}
+              readOnly={name === "email" && fixedEmail}
               maxLength={CONTACT_FIELDS[name]}
               value={draft[name]}
               onChange={(event: ChangeEvent<HTMLInputElement>) =>

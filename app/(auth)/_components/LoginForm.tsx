@@ -27,10 +27,12 @@ import { AuthCard, AuthForm } from "./AuthCard";
 export function LoginForm({
   action,
   clinical = false,
+  localBackend = false,
   demo,
 }: {
   action: (state: LoginState, data: FormData) => Promise<LoginState>;
   clinical?: boolean;
+  localBackend?: boolean;
   demo?: {
     password: string;
     accounts: readonly { email: string; label: string }[];
@@ -89,6 +91,21 @@ export function LoginForm({
             </select>
           </Field>
         )}
+        {localBackend && clinical && (
+          <Field
+            label="Clinic ID"
+            required
+            labelVariant="caps"
+            error={fieldErrors.clinic}
+          >
+            <TextInput
+              name="clinic"
+              maxLength={80}
+              defaultValue={values?.clinic}
+              onChange={() => clearFieldError("clinic")}
+            />
+          </Field>
+        )}
         <Field
           label="Email address"
           labelVariant="caps"
@@ -125,12 +142,14 @@ export function LoginForm({
           />
         </Field>
 
-        <Checkbox
-          name="remember"
-          size="sm"
-          label={`Keep me logged in for ${REMEMBER_ME_DAYS} days`}
-          defaultChecked={values ? isRemembered(values.remember) : true}
-        />
+        {!localBackend && (
+          <Checkbox
+            name="remember"
+            size="sm"
+            label={`Keep me logged in for ${REMEMBER_ME_DAYS} days`}
+            defaultChecked={values ? isRemembered(values.remember) : true}
+          />
+        )}
 
         <Button type="submit" fullWidth loading={form.pending}>
           {clinical ? "Open Clinical Portal" : "Login to Dashboard"}

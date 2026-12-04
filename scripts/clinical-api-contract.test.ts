@@ -64,8 +64,14 @@ assert.equal(
   "Provide six distinct test account tokens.",
 );
 
+function apiUrl(path: string) {
+  const root = new URL(base);
+  root.pathname = root.pathname.replace(/\/?$/, "/");
+  return new URL(path.slice(1), root);
+}
+
 async function read(path: string, token?: string) {
-  return fetch(new URL(path, base), {
+  return fetch(apiUrl(path), {
     headers: token
       ? { Accept: "application/json", Authorization: `Bearer ${token}` }
       : { Accept: "application/json" },
@@ -198,7 +204,7 @@ async function sendJson(
   token: string,
   payload: object,
 ) {
-  const response = await fetch(new URL(path, base), {
+  const response = await fetch(apiUrl(path), {
     method,
     headers: {
       Accept: "application/json",

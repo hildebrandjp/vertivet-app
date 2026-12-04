@@ -66,7 +66,7 @@ SQLite files default to `.data/vertivet.sqlite3`. Set `VERTIVET_DB_PATH` to an a
 - `server/practice/application` contains the use cases and persistence contract.
 - `server/practice/infrastructure` implements the contract with Knex and SQLite migrations.
 - `server/practice/graphql` exposes the use cases through the GraphQL schema. The Next.js route at `/api/graphql` is the HTTP and session-cookie adapter.
-- `app/practice` is the frontend for staff sign-in, patient registration, and booking. The existing owner and clinical portals still use their existing REST contracts.
+- `app/practice` is the frontend for staff sign-in, patient registration, and booking. The owner and clinical portals use REST contracts that can be served by the built-in backend.
 
 Run `npm run test:practice` to verify the GraphQL service and tenant constraints against an in-memory SQLite database.
 
@@ -90,3 +90,23 @@ Set `VERTIVET_STAGING_API_URL` to the staging API origin. In two separate stagin
 With disposable staging patients, run `VERTIVET_STAGING_WRITE_CHECKS=1 npm run test:clinical-api` to include exam-note and practice settings write checks. The run creates one labeled exam note in each clinic, verifies that denied requests leave no note, and briefly toggles and restores the audio-alert setting in each clinic. Use isolated test clinics, and reset the disposable fixtures after the run.
 
 The staging pilot also needs checks for the remaining clinical commands. Walk one visit from staff intake through veterinarian exam and result release. Confirm the released result appears in the correct owner's medical records. Check that audit entries identify the actor, clinic, action, and record for result releases, client exports, and practice settings changes. Confirm how prescription drafts become active with the clinic team before enabling that transition.
+
+### Built-in Next.js REST backend
+
+Set `VERTIVET_LOCAL_CLINICAL_REST=1` and `USE_DEMO_ACCOUNT=false` to use the Knex/SQLite backend. In this mode Next.js defaults to calling its own REST handlers over loopback. Leave `API_BASE_URL` unset unless you need to override that address. The Docker entry point runs migrations before accepting traffic. For a local Node process, run `npm run db:migrate` first.
+
+Provision the first clinic administrator with `npm run db:provision` (or `node practice-db.mjs provision` inside the deployment image). Supply `VERTIVET_CLINIC_ID` (slug), `VERTIVET_CLINIC_NAME`, `VERTIVET_STAFF_NAME`, `VERTIVET_STAFF_EMAIL`, and a secret-store sourced `VERTIVET_STAFF_PASSWORD`. The optional `VERTIVET_STAFF_ROLE` accepts `administrator`, `veterinarian`, or `staff`. To configure a clinic's room and medication catalog while provisioning, set `VERTIVET_CLINIC_RESOURCES` to JSON with `rooms` and `medications` arrays, each containing entries with an `id` and `name`. Staff sign in with the clinic slug. Owners can register via the app. Clinic account requests are stored for operator review and never create staff credentials automatically.
+
+| Setting | Purpose |
+| --- | --- |
+| `VERTIVET_BOOKING_CLINIC` | Slug of the clinic accepting online bookings. The current owner flow books into one configured clinic. |
+| `VERTIVET_BOOKING_SERVICES` | JSON array of clinic-approved services. Each entry needs `id`, `name`, `description`, `durationMinutes`, `priceCents`, and an `icon` of `checkup`, `vaccination`, `grooming`, or `consultation`. |
+| `APP_TIME_ZONE` | Clinic IANA time zone for availability and queue dates. Defaults to UTC. |
+| `VERTIVET_ORIGIN` | Public HTTPS site origin for recovery links and proxy configuration. |
+| `VERTIVET_MAIL_API_KEY`, `VERTIVET_MAIL_FROM` | Resend key and verified sender for password recovery. Configure these through your normal secret store. |
+
+Appointments are persisted in the owner's account and the clinic's queue. The booking service uses clinic hours, service duration, and the cleanup buffer to guard a single consultation lane. Clinic staff check in and call patients, and veterinarians start and complete exams. Veterinarians can record a lab result and then release it, or activate an internal prescription draft and record refill authorizations. Results are visible in the owner portal only after release and only through the pet link formed at booking. Staff-entered patients have no automatic owner account link. Prescription actions record clinic decisions and do not transmit prescriptions to a pharmacy.
+
+Password reset links expire after 30 minutes, are single-use, and revoke prior sessions on completion. The local suite exercises reset completion without sending email. Before rollout, confirm delivery from the configured sender to a staging mailbox, confirm the clinic's service catalog, and run the workflow checks. Use one app instance with a persistent SQLite volume and verify backups through a restore rehearsal.
+
+Run `npm run build`, `npm run test:clinical-api:local`, and `npm run test:practice`. The HTTP suite creates and removes a temporary database, runs the role contract across two clinics, and exercises bookings, queue changes, order release, prescription transitions, session revocation, and rate limiting. External REST configurations remain available when the built-in backend is disabled.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { isLocalPortalBackend } from "@/app/shared/server/env";
 import { SectionHeader } from "@/app/shared/ui/SectionHeader";
 import { Skeleton } from "@/app/shared/ui/Skeleton";
 import { getOwnerSettings } from "../_lib/data/dal";
@@ -12,7 +13,13 @@ export const metadata: Metadata = {
 
 async function SettingsLoader() {
   const { settings, demo } = await getOwnerSettings();
-  return <SettingsWorkspace initial={settings} demo={demo} />;
+  return (
+    <SettingsWorkspace
+      initial={settings}
+      demo={demo}
+      fixedEmail={!demo && isLocalPortalBackend()}
+    />
+  );
 }
 
 export default function SettingsPage() {

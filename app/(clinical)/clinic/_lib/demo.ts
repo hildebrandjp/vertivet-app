@@ -457,11 +457,11 @@ export async function applyDemoChange(
     const visit = current.queue.find(({ id }) => id === change.visitId);
     if (!visit || !canCallVisit(visit.status)) return false;
     state.called.push(visit.id);
-  } else {
+  } else if ("patientId" in change) {
     if (!current.patients.some(({ id }) => id === change.patientId))
       return false;
     state.entries.push({ id: crypto.randomUUID(), ...change });
-  }
+  } else return false;
   const value = JSON.stringify(state);
   if (encodeURIComponent(value).length > 3800) return false;
   (await cookies()).set(COOKIE, value, {

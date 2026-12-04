@@ -38,6 +38,38 @@ export async function saveOrder(
       command = { kind, orderKind, title, patientId, notes };
       break;
     }
+    case "record_result": {
+      const result = value("result");
+      const outcome = value("outcome");
+      if (
+        !id ||
+        id.length > 128 ||
+        !result ||
+        result.length > 4000 ||
+        (outcome !== "normal" && outcome !== "follow-up")
+      )
+        return {
+          status: "error",
+          message: "Enter the result and select an outcome.",
+        };
+      command = { kind, orderId: id, result, outcome };
+      break;
+    }
+    case "activate_prescription": {
+      const refills = value("refills");
+      if (
+        !id ||
+        id.length > 128 ||
+        !/^\d{1,2}$/.test(refills) ||
+        Number(refills) > 12
+      )
+        return {
+          status: "error",
+          message: "Enter a refill allowance from 0 to 12.",
+        };
+      command = { kind, orderId: id, refills: Number(refills) };
+      break;
+    }
     case "release_result":
     case "authorize_refill":
       if (!id || id.length > 128)

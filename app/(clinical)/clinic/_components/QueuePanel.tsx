@@ -25,9 +25,11 @@ const TONES = {
 export function QueuePanel({
   overview,
   canViewCharts,
+  localWorkflow,
 }: {
   overview: PracticeOverview;
   canViewCharts: boolean;
+  localWorkflow: boolean;
 }) {
   const [waitingOnly, setWaitingOnly] = useState(false);
   const { date, entries, patients, queue, room } = overview;
@@ -119,6 +121,35 @@ export function QueuePanel({
                     {formatSlotTime(visit.startsAt)}
                   </Text>
                 </time>
+                {localWorkflow && visit.status === "scheduled" && (
+                  <ClinicalAction
+                    kind="check_in"
+                    id={visit.id}
+                    patient={patient?.name}
+                    label="Check In"
+                    size="sm"
+                  />
+                )}
+                {localWorkflow &&
+                  canViewCharts &&
+                  visit.status === "called" && (
+                    <ClinicalAction
+                      kind="start_exam"
+                      id={visit.id}
+                      patient={patient?.name}
+                      label="Start Exam"
+                      size="sm"
+                    />
+                  )}
+                {localWorkflow && canViewCharts && inExam && (
+                  <ClinicalAction
+                    kind="complete_exam"
+                    id={visit.id}
+                    patient={patient?.name}
+                    label="Complete Exam"
+                    size="sm"
+                  />
+                )}
                 {canCallVisit(visit.status) && patient ? (
                   <ClinicalAction
                     kind="call"
