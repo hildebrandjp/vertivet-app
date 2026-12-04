@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.graphql.server.WebGraphQlInterceptor;
 import org.springframework.http.HttpHeaders;
 
-@Configuration
+@Configuration(proxyBeanMethods = false)
 class PracticeGraphqlTransport {
   static final String SESSION_HEADER = "X-Vertivet-Practice-Session";
   static final String SESSION_CONTEXT = "practiceSession";

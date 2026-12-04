@@ -14,6 +14,7 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,14 @@ public class PracticeService {
   private static final int PAGE_SIZE = 20;
   private static final int NOTIFICATION_LIMIT = 10;
   private static final int LIST_LIMIT = 100;
+  private static final String SELECT_CLINIC_PATIENTS = """
+      SELECT p.id, p.name, p.species, c.name AS owner
+      FROM patients p JOIN clients c ON c.id = p.client_id AND c.clinic_id = p.clinic_id
+      WHERE p.clinic_id = ?
+      """;
+  private static final RowMapper<Patient> PATIENT_ROW = (row, index) ->
+      new Patient(row.getString("id"), row.getString("name"),
+          row.getString("species"), row.getString("owner"));
   private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
   private static final Pattern TIMESTAMP =
       Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z");
@@ -37,6 +46,10 @@ public class PracticeService {
 
   public List<Patient> patients(ClinicSessions.Member member) {
     return patients(member.clinicId(), 0, LIST_LIMIT);
+  }
+
+  List<Patient> allPatients(ClinicSessions.Member member) {
+    return db.query(SELECT_CLINIC_PATIENTS, PATIENT_ROW, member.clinicId());
   }
 
   public List<Appointment> appointments(ClinicSessions.Member member) {
@@ -100,12 +113,8 @@ public class PracticeService {
   }
 
   private List<Patient> patients(String clinic, int offset, int limit) {
-    return db.query("""
-        SELECT p.id, p.name, p.species, c.name AS owner
-        FROM patients p JOIN clients c ON c.id = p.client_id AND c.clinic_id = p.clinic_id
-        WHERE p.clinic_id = ? ORDER BY p.name, p.id LIMIT ? OFFSET ?
-        """, (row, index) -> new Patient(row.getString("id"), row.getString("name"),
-        row.getString("species"), row.getString("owner")), clinic, limit, offset);
+    return db.query(SELECT_CLINIC_PATIENTS + "ORDER BY p.name, p.id LIMIT ? OFFSET ?",
+        PATIENT_ROW, clinic, limit, offset);
   }
 
   private List<Appointment> appointments(String clinic, int offset, int limit, Instant now) {

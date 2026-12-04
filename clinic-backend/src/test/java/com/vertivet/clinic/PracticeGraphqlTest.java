@@ -12,13 +12,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "clinic.demo-password=integration-test-password")
+    properties = {
+        "clinic.demo-password=integration-test-password",
+        "clinic.cors-origin=https://practice.example.test"
+    })
 class PracticeGraphqlTest {
   @Autowired
   TestRestTemplate http;
@@ -52,6 +57,24 @@ class PracticeGraphqlTest {
     var signOut = post("mutation { signOut }", Map.of(), token);
     assertThat(signOut.getHeaders().getFirst(PracticeGraphqlTransport.SESSION_HEADER)).isEqualTo("clear");
     assertThat(post(workspace, Map.of(), token).getBody().at("/data/workspace").isNull()).isTrue();
+  }
+
+  @Test
+  void graphQlPreflightUsesConfiguredOrigin() {
+    var headers = new HttpHeaders();
+    headers.setOrigin("https://practice.example.test");
+    headers.setAccessControlRequestMethod(HttpMethod.POST);
+
+    var allowed = http.exchange("/graphql", HttpMethod.OPTIONS,
+        new HttpEntity<>(headers), String.class);
+    assertThat(allowed.getStatusCode().is2xxSuccessful()).isTrue();
+    assertThat(allowed.getHeaders().getAccessControlAllowOrigin())
+        .isEqualTo("https://practice.example.test");
+
+    headers.setOrigin("https://other.example.test");
+    var rejected = http.exchange("/graphql", HttpMethod.OPTIONS,
+        new HttpEntity<>(headers), String.class);
+    assertThat(rejected.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
   }
 
   private ResponseEntity<JsonNode> post(String query, Map<String, Object> variables, String token) {

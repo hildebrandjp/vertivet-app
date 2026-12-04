@@ -59,6 +59,7 @@ public class ClinicSessions {
         WHERE s.token = ?
         """, (row, index) -> {
           Object expiration = row.getObject("expires_at");
+          // SQLite rows can contain epoch milliseconds or the ISO text written by older releases.
           Instant expiresAt = switch (expiration) {
             case Number epoch -> Instant.ofEpochMilli(epoch.longValue());
             case String iso -> Instant.parse(iso);
