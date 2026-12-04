@@ -19,6 +19,7 @@
 
 # production
 /build
+/clinic-backend/target/
 
 # misc
 .DS_Store

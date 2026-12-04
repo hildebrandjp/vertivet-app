@@ -7,6 +7,7 @@ RUN mvn -q -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /src/target/clinic-backend-1.0.0.jar app.jar
+RUN mkdir -p /data && chown 10001 /data
 USER 10001
 EXPOSE 8081
 ENTRYPOINT ["java","-jar","/app/app.jar"]

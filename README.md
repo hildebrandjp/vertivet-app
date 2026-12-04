@@ -12,7 +12,7 @@
 
 VertiVet brings pet care and clinic workflows into one Next.js application. Pet owners can manage pets, appointments, and medical records, while clinic teams have a dedicated portal for daily operations. A separate practice workspace provides database-backed patient registration and booking.
 
-The repository includes a React and TypeScript frontend, a shared UI kit, a GraphQL practice service backed by SQLite, and a Spring Boot REST backend for the clinical portal.
+The repository includes a React and TypeScript frontend, a shared UI kit, and a Spring Boot backend that serves practice GraphQL and clinical REST endpoints.
 
 ## Features
 
@@ -22,7 +22,7 @@ The repository includes a React and TypeScript frontend, a shared UI kit, a Grap
 - **Local demo mode:** prefilled sign-in forms and sample data for exploring the owner and clinical portals without an API.
 - **Shared UI kit:** reusable components, CSS Modules, design tokens, and light and dark themes, with a component showcase.
 
-The demo portals use fixtures. The `/practice` workspace uses its own GraphQL service and SQLite database; the owner and clinical portals use REST contracts when demo mode is disabled. Backend coverage should be verified with the [staging checks](#clinical-rest-staging-checks) before a clinical pilot.
+The demo portals use fixtures. With `API_BASE_URL` set, the `/practice` workspace uses Spring GraphQL and the owner and clinical portals use Spring REST when demo mode is disabled. The staging checks cover clinical REST. See [Clinical REST staging checks](#clinical-rest-staging-checks).
 
 ## Quick start
 
@@ -48,7 +48,26 @@ The demo login forms prefill the email and password. Submit the regular sign-in 
 
 ## Practice workspace setup
 
-After installing dependencies, prepare the local SQLite database. Run the following in Bash; the password prompt hides your input.
+### Spring GraphQL
+
+Start the Spring backend with Java 21 and Maven, using a writable SQLite path. Then run the frontend with `API_BASE_URL` set. These commands use Bash.
+
+```bash
+# Terminal 1, from the repository root
+cd clinic-backend
+SPRING_DATASOURCE_URL=jdbc:sqlite:target/vertivet-dev.sqlite3 mvn spring-boot:run
+
+# Terminal 2, from the repository root
+API_BASE_URL=http://localhost:8081 npm run dev
+```
+
+Open [localhost:3000/practice](http://localhost:3000/practice). Sign in to `demo-central` or `demo-north` as `alex.rivers@example.com` with the backend's configured `DEMO_PASSWORD`. Compose sets `API_BASE_URL` automatically.
+
+The browser sends GraphQL requests to Next.js at `/api/graphql`. Next.js forwards them to Spring at `/graphql` and keeps the session in an HttpOnly cookie. Spring resolves the clinic from the authenticated membership and stores registrations and bookings in its configured database.
+
+### Standalone local workspace
+
+With `API_BASE_URL` unset, the workspace uses the local TypeScript GraphQL service. Its database and credentials are separate from Spring's. Switching backends switches the records shown in the workspace. To prepare the local database, run the following in Bash.
 
 ```bash
 npm run db:migrate
@@ -76,7 +95,7 @@ Set these variables in the application server environment. For Docker Compose, c
 | Variable | Purpose and default |
 | --- | --- |
 | `USE_DEMO_ACCOUNT` | Set to `true` for fixture-based portal sign-in, or `false` for backend sign-in. When unset, demo mode is enabled only outside production when `API_BASE_URL` is absent. |
-| `API_BASE_URL` | REST API base URL for backend sign-in and portal data. Not required in demo mode. Compose defaults to `http://clinic-backend:8081`. |
+| `API_BASE_URL` | Spring base URL for REST and practice GraphQL. Compose defaults to `http://clinic-backend:8081`. |
 | `VERTIVET_DB_PATH` | Practice workspace SQLite path; defaults to `.data/vertivet.sqlite3`. Use an absolute path on a persistent writable volume for deployment. |
 | `VERTIVET_ORIGIN` | External HTTPS origin when the app runs behind a reverse proxy. |
 | `VERTIVET_SEED_EMAIL` | Email used by `npm run db:seed` for the practice workspace. |
@@ -125,13 +144,13 @@ Seeded backend accounts authenticate at `POST /auth/login` with `email`, `passwo
 | `app/(app)/` | Pet owner portal |
 | `app/(clinical)/` | Clinical portal |
 | `app/practice/` | Practice workspace frontend |
-| `app/api/graphql/` | Practice GraphQL HTTP and session-cookie adapter |
+| `app/api/graphql/` | Same-origin practice GraphQL gateway and session-cookie adapter |
 | `app/shared/` | Shared UI, themes, forms, utilities, and server helpers |
 | `server/practice/application/` | Practice use cases and persistence contract |
 | `server/practice/infrastructure/` | Knex and SQLite persistence, migrations, and isolation tests |
 | `server/practice/graphql/` | Practice GraphQL schema |
 | `shared/practice/` | Shared practice contracts |
-| `clinic-backend/` | Spring Boot REST service |
+| `clinic-backend/` | Spring Boot REST and practice GraphQL services |
 | `scripts/` | Practice database CLI and clinical API contract checks |
 
 See the [UI kit guide](app/shared/ui/README.md) for component and theme conventions, and [AGENTS.md](AGENTS.md) for repository-specific agent guidance.

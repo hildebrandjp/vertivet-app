@@ -13,7 +13,6 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
     baseline-version: 0
-  jackson.default-property-inclusion: non_null
 clinic:
   demo-password: ${DEMO_PASSWORD:VertivetDemo2026!}
   cors-origin: ${CORS_ORIGIN:http://localhost:3000}

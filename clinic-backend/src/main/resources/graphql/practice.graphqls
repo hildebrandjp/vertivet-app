@@ -1,0 +1,29 @@
+enum Species { dog cat rabbit bird other }
+
+type Member { name: String!, clinic: String! }
+type Patient { id: ID!, name: String!, species: Species!, owner: String! }
+type Appointment { id: ID!, patient: String!, startsAt: String!, reason: String! }
+type PatientPage { items: [Patient!]!, hasMore: Boolean! }
+type AppointmentPage { items: [Appointment!]!, hasMore: Boolean! }
+
+type Workspace {
+  member: Member!
+  patients: PatientPage!
+  appointments: AppointmentPage!
+  notificationScope: String!
+  upcomingNotifications: [Appointment!]!
+}
+
+type Query {
+  me: Member
+  patients: [Patient!]!
+  appointments: [Appointment!]!
+  workspace(patientOffset: Int! = 0, appointmentOffset: Int! = 0): Workspace
+}
+
+type Mutation {
+  signIn(clinic: String!, email: String!, password: String!): Boolean!
+  signOut: Boolean!
+  registerPatient(name: String!, species: Species!, owner: String!, email: String!): Patient!
+  bookAppointment(patientId: ID!, startsAt: String!, reason: String!): Appointment!
+}
