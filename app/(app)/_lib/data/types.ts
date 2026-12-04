@@ -117,3 +117,7 @@ export interface NewAppointment {
   time: string;
   notes: string;
 }
+
+export interface UpcomingVisit extends Appointment {
+  pet: Pet | null;
+}

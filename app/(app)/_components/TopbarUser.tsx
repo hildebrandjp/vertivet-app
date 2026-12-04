@@ -1,4 +1,4 @@
-import { getCurrentUser } from "../_lib/data/dal";
+import { getCurrentUser } from "../_lib/data/settings";
 import { UserMenu } from "./UserMenu";
 
 /** Resolves the signed-in user on the server, renders the client menu. */

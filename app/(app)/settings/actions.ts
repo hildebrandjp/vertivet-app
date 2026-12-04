@@ -5,7 +5,7 @@ import { ROUTES } from "@/app/shared/config/routes";
 import { readBoolean, readFields } from "@/app/shared/forms/form-state";
 import type { FieldErrors } from "@/app/shared/forms/validation";
 import { isDemoMode } from "@/app/shared/server/env";
-import { updateOwnerSettings } from "../_lib/data/dal";
+import { updateOwnerSettings } from "../_lib/data/settings";
 import type { OwnerSettings } from "../_lib/data/settings-types";
 import {
   CONTACT_NAMES,

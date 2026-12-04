@@ -2,7 +2,7 @@ import { routeTo } from "@/app/shared/config/routes";
 import { Avatar } from "@/app/shared/ui/Avatar";
 import { ListCard, ListCardGroup } from "@/app/shared/ui/ListCard";
 import { Skeleton } from "@/app/shared/ui/Skeleton";
-import { getPets } from "../../_lib/data/dal";
+import { getPets } from "../../_lib/data/pets";
 import { describePet } from "../../_lib/format";
 import styles from "./DashboardPanels.module.css";
 

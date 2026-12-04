@@ -5,7 +5,8 @@ import { ROUTES } from "@/app/shared/config/routes";
 import { ButtonLink } from "@/app/shared/ui/Button";
 import { formatList } from "@/app/shared/utils/text";
 import { DASHBOARD_CONTENT } from "../../_lib/content";
-import { getCurrentUser, getPets } from "../../_lib/data/dal";
+import { getPets } from "../../_lib/data/pets";
+import { getCurrentUser } from "../../_lib/data/settings";
 import styles from "./WelcomeBanner.module.css";
 
 const { eyebrow, tagline, image } = DASHBOARD_CONTENT.welcome;

@@ -1,5 +1,5 @@
 import { Badge } from "@/app/shared/ui/Badge";
-import { getNavCounts } from "../_lib/data/dal";
+import { getNavCounts } from "../_lib/data/shell";
 import type { NavCounts } from "../_lib/data/types";
 
 /** Count pill in the sidebar ("128", "18 Today"). Streams in per user. */

@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/app/shared/ui/Table";
 import { canChangeAppointment } from "../../_lib/data/appointment-policy";
-import type { UpcomingVisit } from "../../_lib/data/dal";
+import type { UpcomingVisit } from "../../_lib/data/types";
 import {
   APPOINTMENT_STATUS,
   formatAppointmentDate,

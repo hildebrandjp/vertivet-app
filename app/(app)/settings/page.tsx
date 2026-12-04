@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SectionHeader } from "@/app/shared/ui/SectionHeader";
 import { Skeleton } from "@/app/shared/ui/Skeleton";
-import { getOwnerSettings } from "../_lib/data/dal";
+import { getOwnerSettings } from "../_lib/data/settings";
 import { SettingsWorkspace } from "./_components/SettingsWorkspace";
 import styles from "./settings.module.css";
 

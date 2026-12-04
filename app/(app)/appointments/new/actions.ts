@@ -11,9 +11,9 @@ import {
 import { todayInTimeZone } from "@/app/shared/utils/date";
 import {
   createAppointment,
-  fetchPetsForAction,
   fetchServicesForAction,
-} from "../../_lib/data/dal";
+} from "../../_lib/data/appointments";
+import { fetchPetsForAction } from "../../_lib/data/pets";
 import {
   BOOKING_ERRORS,
   BOOKING_FIELDS,

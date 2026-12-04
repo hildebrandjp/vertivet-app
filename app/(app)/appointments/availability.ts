@@ -2,7 +2,7 @@
 
 import { unstable_rethrow } from "next/navigation";
 import { appointmentStart } from "../_lib/data/appointment-time";
-import { fetchAvailableSlots } from "../_lib/data/dal";
+import { fetchAvailableSlots } from "../_lib/data/appointments";
 import type { TimeSlot } from "../_lib/data/types";
 
 export type SlotsResult =

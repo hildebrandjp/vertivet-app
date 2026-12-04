@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ROUTES, routeTo } from "@/app/shared/config/routes";
 import { SectionHeader } from "@/app/shared/ui/SectionHeader";
 import { TextLink } from "@/app/shared/ui/TextLink";
-import { getPets } from "../_lib/data/dal";
+import { getPets } from "../_lib/data/pets";
 import { ClinicalRecords } from "../pets/_components/ClinicalRecords";
 import styles from "../pets/pets.module.css";
 

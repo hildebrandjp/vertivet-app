@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { routeTo } from "@/app/shared/config/routes";
 import { TextLink } from "@/app/shared/ui/TextLink";
-import { getPets } from "../../../_lib/data/dal";
+import { getPets } from "../../../_lib/data/pets";
 import { MedicalRecordReport } from "../../_components/MedicalRecordReport";
 import { RecordDownloads } from "../../_components/RecordDownloads";
 import styles from "../../record.module.css";

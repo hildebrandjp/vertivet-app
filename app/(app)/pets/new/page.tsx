@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Card } from "@/app/shared/ui/Card";
 import { SectionHeader } from "@/app/shared/ui/SectionHeader";
-import { verifySession } from "../../_lib/data/dal";
+import { verifySession } from "../../_lib/data/owner-session";
 import styles from "../pets.module.css";
 import { PetForm } from "./PetForm";
 

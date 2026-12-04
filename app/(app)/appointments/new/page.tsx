@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { getPets, getServices } from "../../_lib/data/dal";
+import { getServices } from "../../_lib/data/appointments";
+import { getPets } from "../../_lib/data/pets";
 import { BookingSkeleton } from "./_components/BookingSkeleton";
 import { BookingWizard } from "./_components/BookingWizard";
 

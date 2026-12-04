@@ -9,7 +9,7 @@ import {
   messageErrorState,
   readFields,
 } from "@/app/shared/forms/form-state";
-import { createPet } from "../../_lib/data/dal";
+import { createPet } from "../../_lib/data/pets";
 import { PET_SPECIES } from "../../_lib/data/types";
 import { PET_FIELDS, type PetField, validatePet } from "./pet-form";
 

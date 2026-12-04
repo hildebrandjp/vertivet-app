@@ -1,5 +1,6 @@
 import { NotificationsMenu } from "@/app/shared/ui/NotificationsMenu";
-import { getCurrentUser, getNotifications } from "../_lib/data/dal";
+import { getCurrentUser } from "../_lib/data/settings";
+import { getNotifications } from "../_lib/data/shell";
 
 export async function TopbarNotifications() {
   const [user, notifications] = await Promise.all([

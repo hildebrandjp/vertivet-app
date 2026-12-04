@@ -9,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/app/shared/ui/Table";
-import type { UpcomingVisit } from "../../_lib/data/dal";
+import type { UpcomingVisit } from "../../_lib/data/types";
 import {
   APPOINTMENT_STATUS,
   describePet,

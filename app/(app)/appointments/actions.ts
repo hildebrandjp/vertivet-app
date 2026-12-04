@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { ROUTES } from "@/app/shared/config/routes";
 import { readString } from "@/app/shared/forms/form-state";
-import { changeAppointment } from "../_lib/data/dal";
+import { changeAppointment } from "../_lib/data/appointments";
 import type { AppointmentChange } from "../_lib/data/types";
 
 export type VisitActionState =
