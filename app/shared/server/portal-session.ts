@@ -4,7 +4,7 @@ import { cache } from "react";
 import { findDemoAccount } from "../config/demo-accounts";
 import { ROUTES } from "../config/routes";
 import type { Portal } from "../config/session";
-import { apiRequest } from "./api-client";
+import { type ApiRequestOptions, apiRequest } from "./api-client";
 import { isDemoMode } from "./env";
 import { getSessionToken } from "./session";
 
@@ -111,9 +111,18 @@ export async function redirectIfSignedIn(portal: Portal) {
   if (await getPortalSession(portal)) redirect(portalHome(portal));
 }
 
-export async function redirectIfSessionEnded(portal: Portal, token: string) {
-  const session = await verifyPortalToken(token);
-  if (session?.portal !== portal) {
-    redirect(portal === "owner" ? ROUTES.login : ROUTES.clinicalLogin);
+/** A rejected endpoint request may be the first sign that the session ended. */
+export async function portalApiRequest<T = unknown>(
+  portal: Portal,
+  path: string,
+  options: ApiRequestOptions & { token: string },
+) {
+  const result = await apiRequest<T>(path, options);
+  if (!result.ok && result.failure === "unauthorized") {
+    const session = await verifyPortalToken(options.token);
+    if (session?.portal !== portal) {
+      redirect(portal === "owner" ? ROUTES.login : ROUTES.clinicalLogin);
+    }
   }
+  return result;
 }

@@ -1,8 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
-import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
+import { portalApiRequest } from "@/app/shared/server/portal-session";
 import { applyDemoChange, getDemoOverview } from "./demo";
 import type { ClinicalChange, PracticeOverview } from "./model";
 import {
@@ -30,11 +29,13 @@ export async function getPractice() {
       notificationScope: `clinical-demo:${session.clinician.role}`,
       overview: scopeOverview(session.clinician.role, await getDemoOverview()),
     };
-  const result = await apiRequest<PracticeOverview>("/clinical/overview", {
-    token: session.token,
-  });
-  if (!result.ok && result.status === 401)
-    await redirectIfSessionEnded("clinic", session.token);
+  const result = await portalApiRequest<PracticeOverview>(
+    "clinic",
+    "/clinical/overview",
+    {
+      token: session.token,
+    },
+  );
   if (!result.ok || !result.data)
     throw new Error("Could not load the clinical overview.");
   return {
@@ -51,12 +52,10 @@ export async function updatePractice(change: ClinicalChange): Promise<boolean> {
     return false;
   if (session.demo) return applyDemoChange(change);
   // The API must enforce clinic tenancy, role permissions, and state transitions.
-  const result = await apiRequest("/clinical/commands", {
+  const result = await portalApiRequest("clinic", "/clinical/commands", {
     token: session.token,
     method: "POST",
     body: change,
   });
-  if (!result.ok && result.status === 401)
-    await redirectIfSessionEnded("clinic", session.token);
   return result.ok;
 }

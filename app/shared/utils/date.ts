@@ -60,7 +60,7 @@ export function getCalendarDays(month: Date, weekStartsOn: WeekStart): Date[] {
 
 /** Local-time ISO date (YYYY-MM-DD), safe for form values and data attrs. */
 export function toISODate(date: Date): string {
-  const y = date.getFullYear();
+  const y = String(date.getFullYear()).padStart(4, "0");
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
@@ -70,12 +70,11 @@ export function toISODate(date: Date): string {
 export function fromISODate(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
-  const date = new Date(
-    Number(match[1]),
-    Number(match[2]) - 1,
-    Number(match[3]),
-  );
-  return Number.isNaN(date.getTime()) ? null : date;
+  const date = new Date(0);
+  date.setHours(0, 0, 0, 0);
+  // setFullYear accepts years 0 through 99 without converting them to 1900 through 1999.
+  date.setFullYear(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return toISODate(date) === value ? date : null;
 }
 
 /** Weekday labels in display order, e.g. ["Mo", "Tu", ...]. */

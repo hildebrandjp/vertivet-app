@@ -14,8 +14,7 @@ export const validatePet = createValidator<PetField>({
   birthDate: [
     rules.required("Enter a date of birth."),
     (value) => {
-      const date = fromISODate(value);
-      if (!date || toISODate(date) !== value) return "Enter a valid date.";
+      if (!fromISODate(value)) return "Enter a valid date.";
       return value > toISODate(new Date())
         ? "Enter a date that is today or earlier."
         : null;

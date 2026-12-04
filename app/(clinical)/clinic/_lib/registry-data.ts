@@ -1,7 +1,6 @@
 import "server-only";
-import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
-import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
+import { portalApiRequest } from "@/app/shared/server/portal-session";
 import { selectDemoClients } from "./client-directory";
 import { getDemoPractice } from "./demo";
 import { hasClinicalPermission, scopeClinicalRecords } from "./permissions";
@@ -33,12 +32,11 @@ export async function getRegistry(query: RegistryQuery): Promise<RegistryPage> {
   if (query.species && query.tab !== "owners")
     params.set("species", query.species);
   if (query.tab === "owners" && query.recent) params.set("recent", "1");
-  const result = await apiRequest<RegistryPage>(
+  const result = await portalApiRequest<RegistryPage>(
+    "clinic",
     `/clinical/registry?${params}`,
     { token: session.token },
   );
-  if (!result.ok && result.status === 401)
-    await redirectIfSessionEnded("clinic", session.token);
   if (!result.ok || !result.data)
     throw new Error("Could not load the patient registry.");
   return scopeClinicalRecords(session.clinician.role, result.data);
@@ -54,11 +52,10 @@ export async function getClientDirectory(): Promise<
     const { overview, clients } = await getDemoPractice();
     return groupRegistryOwners(overview.patients, clients);
   }
-  const result = await apiRequest<RegistryOwner[]>(
+  const result = await portalApiRequest<RegistryOwner[]>(
+    "clinic",
     "/clinical/registry/clients",
     { token: session.token },
   );
-  if (!result.ok && result.status === 401)
-    await redirectIfSessionEnded("clinic", session.token);
   return result.ok ? result.data : null;
 }

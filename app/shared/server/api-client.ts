@@ -16,7 +16,7 @@ export type ApiResult<T> =
   | { ok: true; data: T }
   | { ok: false; failure: ApiFailure; status?: number };
 
-interface ApiRequestOptions {
+export interface ApiRequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   /** Session token, sent as a Bearer header. */

@@ -3,10 +3,9 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import { ROUTES, routeTo } from "@/app/shared/config/routes";
-import { apiRequest } from "@/app/shared/server/api-client";
 import {
   getPortalSession,
-  redirectIfSessionEnded,
+  portalApiRequest,
 } from "@/app/shared/server/portal-session";
 import { canChangeAppointment, isUpcoming } from "./appointment-policy";
 import { appointmentStart } from "./appointment-time";
@@ -68,10 +67,10 @@ async function load<T>(
   const active = session ?? (await verifySession());
   if (active.demo) return demoValue;
 
-  const result = await apiRequest<T>(path, { token: active.token });
+  const result = await portalApiRequest<T>("owner", path, {
+    token: active.token,
+  });
   if (result.ok && result.data !== null) return result.data;
-  if (!result.ok && result.failure === "unauthorized")
-    await redirectIfSessionEnded("owner", active.token);
   // Surfaces in the nearest error boundary (app/(app)/error.tsx).
   throw new Error(`Could not load ${path}`);
 }
@@ -134,14 +133,16 @@ export async function updateOwnerSettings(
     body.set("settings", JSON.stringify(input));
     body.set("photo", photo);
   }
-  const result = await apiRequest<OwnerSettings>("/me/settings", {
-    method: "PATCH",
-    body,
-    token: session.token,
-  });
+  const result = await portalApiRequest<OwnerSettings>(
+    "owner",
+    "/me/settings",
+    {
+      method: "PATCH",
+      body,
+      token: session.token,
+    },
+  );
   if (result.ok) return result.data ?? loadOwnerSettings(session);
-  if (result.failure === "unauthorized")
-    await redirectIfSessionEnded("owner", session.token);
   return null;
 }
 
@@ -203,17 +204,14 @@ export const getNotifications = cache(
       ].slice(0, 10);
     }
 
-    const result = await apiRequest<AppNotification[]>(
+    const result = await portalApiRequest<AppNotification[]>(
+      "owner",
       "/notifications?limit=10",
       {
         token: session.token,
       },
     );
-    if (!result.ok) {
-      if (result.failure === "unauthorized")
-        await redirectIfSessionEnded("owner", session.token);
-      return null;
-    }
+    if (!result.ok) return null;
     if (!Array.isArray(result.data)) return null;
     const notifications = new Map<string, AppNotification>();
     for (const item of result.data) {
@@ -342,11 +340,11 @@ export async function createAppointment(
       : { ok: false, reason: "unavailable" };
   }
 
-  const result = await apiRequest<{
+  const result = await portalApiRequest<{
     id?: string;
     status?: "confirmed" | "pending";
     emailSent?: boolean;
-  }>("/appointments", {
+  }>("owner", "/appointments", {
     method: "POST",
     body: input,
     token: session.token,
@@ -358,8 +356,6 @@ export async function createAppointment(
       status: result.data?.status === "confirmed" ? "confirmed" : "pending",
       emailSent: result.data?.emailSent === true,
     };
-  if (result.failure === "unauthorized")
-    await redirectIfSessionEnded("owner", session.token);
   if (result.status === 409) return { ok: false, reason: "slot_taken" };
   return {
     ok: false,
@@ -448,14 +444,16 @@ export async function changeAppointment(
     change.kind === "reschedule"
       ? { date: change.date, time: change.time }
       : { status };
-  const result = await apiRequest(`/appointments/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    body,
-    token: session.token,
-  });
+  const result = await portalApiRequest(
+    "owner",
+    `/appointments/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body,
+      token: session.token,
+    },
+  );
   if (result.ok) return "saved";
-  if (result.failure === "unauthorized")
-    await redirectIfSessionEnded("owner", session.token);
   if (result.status === 409)
     return change.kind === "reschedule" ? "slot_taken" : "changed";
   return "failed";
@@ -467,13 +465,11 @@ export async function createPet(
   const session = await resolveSession();
   if (session.demo) return (await addDemoPet(input)) ? "saved" : "limited";
 
-  const result = await apiRequest("/pets", {
+  const result = await portalApiRequest("owner", "/pets", {
     method: "POST",
     body: input,
     token: session.token,
   });
   if (result.ok) return "saved";
-  if (result.failure === "unauthorized")
-    await redirectIfSessionEnded("owner", session.token);
   return "failed";
 }

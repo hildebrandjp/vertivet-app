@@ -1,7 +1,6 @@
 import "server-only";
-import { apiRequest } from "@/app/shared/server/api-client";
 import { requireClinician } from "@/app/shared/server/clinical-session";
-import { redirectIfSessionEnded } from "@/app/shared/server/portal-session";
+import { portalApiRequest } from "@/app/shared/server/portal-session";
 import { getDemoSchedule } from "./demo";
 import { scopeClinicalRecords } from "./permissions";
 import {
@@ -24,12 +23,11 @@ export async function getSchedule(
     from: dates[0],
     to: dates[dates.length - 1],
   });
-  const result = await apiRequest<ClinicSchedule>(
+  const result = await portalApiRequest<ClinicSchedule>(
+    "clinic",
     `/clinical/schedule?${params}`,
     { token: session.token },
   );
-  if (!result.ok && result.status === 401)
-    await redirectIfSessionEnded("clinic", session.token);
   if (!result.ok || !result.data)
     throw new Error("Could not load the clinic schedule.");
   return scopeClinicalRecords(session.clinician.role, result.data);

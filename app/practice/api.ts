@@ -6,6 +6,8 @@ import {
   type WorkspaceSnapshot,
 } from "@/shared/practice/contracts";
 
+const REQUEST_FAILED = "The request could not be completed.";
+
 async function request<T>(
   query: string,
   variables?: object,
@@ -17,12 +19,10 @@ async function request<T>(
     body: JSON.stringify({ query, variables }),
     signal,
   });
-  const result: { data?: T; errors?: { message: string }[] } =
-    await response.json();
-  if (!response.ok || result.errors?.length || !result.data) {
-    throw new Error(
-      result.errors?.[0]?.message ?? "The request could not be completed.",
-    );
+  const result: { data?: T; errors?: { message: string }[] } | null =
+    await response.json().catch(() => null);
+  if (!response.ok || result?.errors?.length || !result?.data) {
+    throw new Error(result?.errors?.[0]?.message ?? REQUEST_FAILED);
   }
   return result.data;
 }
