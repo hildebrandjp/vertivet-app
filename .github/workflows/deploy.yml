@@ -107,5 +107,12 @@ jobs:
             export IMAGE_REPOSITORY IMAGE_TAG
             export CLINIC_IMAGE_REPOSITORY CLINIC_IMAGE_TAG
             docker compose pull
-            docker compose up -d --remove-orphans --wait
+            if ! docker compose up -d --remove-orphans --wait; then
+              docker compose ps --all || true
+              web_container="$(docker compose ps --all --quiet web)"
+              if [ -n "$web_container" ]; then
+                docker inspect --format '{{json .State.Health}}' "$web_container" || true
+              fi
+              exit 1
+            fi
             docker image prune -f

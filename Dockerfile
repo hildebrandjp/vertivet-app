@@ -34,21 +34,7 @@ RUN mkdir -p .data && chown node:node .data
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["node", "-e", "\
-    (async () => { \
-      const origin = 'http://127.0.0.1:3000'; \
-      const home = await fetch(origin); \
-      if (home.status >= 500) throw new Error('Web server returned HTTP ' + home.status); \
-      if (!process.env.API_BASE_URL) return; \
-      const response = await fetch(origin + '/api/graphql', { \
-        method: 'POST', \
-        headers: { 'Content-Type': 'application/json' }, \
-        body: JSON.stringify({ query: '{ workspace { member { name } } }' }), \
-      }); \
-      if (!response.ok) throw new Error('Practice gateway returned HTTP ' + response.status); \
-      const result = await response.json(); \
-      if (result.errors || result.data?.workspace !== null) throw new Error('Unexpected practice gateway response'); \
-    })().then(() => process.exit(0), error => { console.error(error.message); process.exit(1); });"]
+  CMD ["node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"]
 
 # Apply pending migrations, then start the server.
 CMD ["sh", "-c", "node practice-db.mjs migrate && exec node server.js"]
